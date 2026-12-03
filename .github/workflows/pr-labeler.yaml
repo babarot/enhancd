@@ -1,19 +1,16 @@
 name: PR Labeler
 
-# Why pull_request_target instead of pull_request:
+# Why pull_request and not pull_request_target:
 #
-# pull_request events from forks run with read-only permissions, so the
-# labeler cannot write labels and fails with "Resource not accessible by
-# integration". pull_request_target runs in the context of the base
-# repository and has write access.
-#
-# Security note: pull_request_target is safe here because this workflow
-# only runs actions/labeler, which fetches the PR file list via the
-# GitHub API — it never checks out or executes code from the fork.
-# The dangerous pattern is pull_request_target + actions/checkout of
-# the fork HEAD + running arbitrary scripts (npm install, make, etc.).
+# GitHub blocks pull_request_target in public repositories by default
+# (https://gh.io/securely-using-pull_request_target#default-policy-for-pull_request_target),
+# and allowing it again takes an Actions policy in every repository.
+# Under pull_request, a PR from a fork gets a read-only token, so this
+# workflow fails there with "Resource not accessible by integration" and
+# the PR gets no labels. Nearly every PR here comes from a branch of the
+# repository itself, so that is accepted.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize]
 
 permissions:
