@@ -1,0 +1,10 @@
+# jactionlint configuration, synced from babarot/github-config.
+# The default profile has the checks of actionlint plus the security and
+# policy rules (pinned actions, permissions, timeouts and the zizmor audits).
+profile: default
+
+rules:
+  # Asks every workflow for a top-level concurrency group. Overlapping runs
+  # of a labeler or a release workflow do no harm here, and the rule reported
+  # more than every other rule together.
+  concurrency-limits: off
