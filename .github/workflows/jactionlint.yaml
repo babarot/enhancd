@@ -1,0 +1,36 @@
+name: jactionlint
+
+# Checks the workflows, composite actions and dependabot.yml with jactionlint,
+# configured by .github/jactionlint.yaml. It runs on every pull request, not
+# only on those that touch .github: a required check that is skipped by a
+# paths filter never reports, and the run takes seconds.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions: {}
+
+jobs:
+  jactionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Installed with mise rather than jdx/jactionlint, whose action does not
+      # verify the binary it downloads
+      - uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
+        with:
+          version: 2026.9.18
+          install: false
+      - name: Check the workflows
+        run: mise x github:jdx/jactionlint@2.7.1 -- jactionlint --format github
+        env:
+          # mise-action does not pass its token on, and unauthenticated
+          # GitHub API calls hit the rate limit on shared runners
+          MISE_GITHUB_TOKEN: ${{ github.token }}
