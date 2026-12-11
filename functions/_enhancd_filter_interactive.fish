@@ -5,13 +5,17 @@ function _enhancd_filter_interactive
         read -z stdin
     end
 
+    # read -z keeps the trailing newline, which would be passed on as an
+    # empty candidate; string collect drops it
+    set stdin (printf '%s' "$stdin" | string collect)
+
     if test -z "$stdin"
         echo "no entry" >&2
         return 1
     end
 
     set -l filter (_enhancd_helper_parse_filter_string "$ENHANCD_FILTER")
-    set -l count (echo -n "$stdin" | _enhancd_command_grep -c "")
+    set -l count (echo "$stdin" | _enhancd_command_grep -c "")
 
     if test "$ENHANCD_USE_ABBREV" = true
         function _enhancd_filter_interactive_abbrev

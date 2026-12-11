@@ -32,7 +32,6 @@ parents_of() {
 }
 
 @test "ENHANCD_ENABLE_DOUBLE_DOT=false makes cd .. go up one dir" {
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs a/b/c
   seed_log "${HOME}/a"
   export ENHANCD_ENABLE_DOUBLE_DOT=false

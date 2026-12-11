@@ -11,7 +11,6 @@ load test_helper
 
 @test "loading prints nothing" {
   known_bug zsh "compdef is called before compinit (#205)"
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs a
   seed_log "${HOME}/a"
   run_cd a
