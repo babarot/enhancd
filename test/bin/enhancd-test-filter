@@ -1,0 +1,38 @@
+#!/bin/sh
+# A non-interactive stand-in for fzf and friends.
+#
+# It records the candidates it was given and how many times it was called,
+# then prints one of them, chosen by ENHANCD_TEST_PICK:
+#   <n>            the n-th line (default: 1)
+#   match:<text>   the first line containing <text>
+#   none           nothing, as when the user cancels (exit 130 like fzf)
+
+state=${ENHANCD_TEST_STATE:?ENHANCD_TEST_STATE is not set}
+
+cat >"$state/candidates"
+calls=$(cat "$state/filter_calls" 2>/dev/null || echo 0)
+echo $((calls + 1)) >"$state/filter_calls"
+
+pick=${ENHANCD_TEST_PICK:-1}
+case $pick in
+  none) exit 130 ;;
+esac
+
+i=0
+while IFS= read -r line; do
+  i=$((i + 1))
+  case $pick in
+    match:*)
+      case $line in
+        *"${pick#match:}"*) printf '%s\n' "$line"; exit 0 ;;
+      esac
+      ;;
+    *)
+      if [ "$i" -eq "$pick" ]; then
+        printf '%s\n' "$line"
+        exit 0
+      fi
+      ;;
+  esac
+done <"$state/candidates"
+exit 1
