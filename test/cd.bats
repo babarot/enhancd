@@ -44,7 +44,6 @@ load test_helper
 }
 
 @test "the filter is offered no empty line" {
-  known_bug fish "an empty line is passed to the filter"
   make_dirs a b
   seed_log "${HOME}/a" "${HOME}/b"
   run_cd
@@ -61,7 +60,6 @@ load test_helper
 }
 
 @test "cd <dir> that exists goes there without the filter" {
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs a proj
   seed_log "${HOME}/a"
   run_cd proj
@@ -71,7 +69,6 @@ load test_helper
 }
 
 @test "cd <absolute path> goes there" {
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs a b/c
   seed_log "${HOME}/a"
   START_DIR="${HOME}/a"
@@ -81,7 +78,6 @@ load test_helper
 }
 
 @test "cd <name> not in the current dir goes to the visited dir of that name" {
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs src/enhancd other
   seed_log "${HOME}/src/enhancd" "${HOME}/other"
   run_cd enhancd
@@ -100,7 +96,6 @@ load test_helper
 }
 
 @test "cd <name> with a typo finds the dir with a similar name" {
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs src/enhancd other
   seed_log "${HOME}/src/enhancd" "${HOME}/other"
   run_cd enhacnd

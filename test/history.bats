@@ -4,7 +4,6 @@
 load test_helper
 
 @test "cd records the new dir as the newest entry" {
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs a b
   seed_log "${HOME}/a"
   run_cd b
@@ -19,7 +18,6 @@ load test_helper
 }
 
 @test "a dir visited with cd is offered by the next cd, right after HOME" {
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs a b
   seed_log "${HOME}/a"
   run_cd b
@@ -31,7 +29,6 @@ load test_helper
 
 @test "the first visit to a dir prints no error" {
   known_bug zsh "compdef is called before compinit (#205)"
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs top/here x
   seed_log "${HOME}/x"
   run_cd top/here
@@ -40,7 +37,6 @@ load test_helper
 }
 
 @test "the first visit to a dir also records its sub dirs and its siblings" {
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs top/here/child top/sibling top/.hidden x
   seed_log "${HOME}/x"
   run_cd top/here
@@ -49,7 +45,6 @@ load test_helper
 }
 
 @test "a later visit does not record the neighbours again" {
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   known_bug fish "the neighbours are recorded on every cd"
   make_dirs top/here x
   seed_log "${HOME}/x" "${HOME}/top/here"
@@ -60,7 +55,6 @@ load test_helper
 }
 
 @test "ENHANCD_HOOK_AFTER_CD runs in the new dir after cd" {
-  known_bug fish "a single candidate reaches cd with an extra empty argument (#221)"
   make_dirs a b
   seed_log "${HOME}/a"
   export ENHANCD_HOOK_AFTER_CD='pwd >"$ENHANCD_TEST_STATE/hook"'
