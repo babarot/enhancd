@@ -1,0 +1,39 @@
+name: Test
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / ${{ matrix.shell }} / ${{ matrix.awk }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        shell: [bash, zsh, fish]
+        awk: [gawk]
+        include:
+        # enhancd falls back to awk when gawk is missing
+        - {os: ubuntu-latest, shell: bash, awk: mawk}
+        - {os: macos-latest, shell: zsh, awk: awk}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Install (Ubuntu)
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y bats zsh fish gawk mawk
+    - name: Install (macOS)
+      if: runner.os == 'macOS'
+      run: brew install bats-core fish gawk
+    - name: Test
+      env:
+        TEST_SHELL: ${{ matrix.shell }}
+        TEST_AWK: ${{ matrix.awk != 'gawk' && matrix.awk || '' }}
+      run: bats test
