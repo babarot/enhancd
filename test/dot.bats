@@ -18,9 +18,8 @@ parents_of() {
   START_DIR="${HOME}/a/b/c"
   run_cd ..
   assert_status 0
-  local -a expected
-  mapfile -t expected < <(parents_of "${START_DIR}")
-  assert_candidates "${expected[@]}"
+  [[ $(candidates) == "$(parents_of "${START_DIR}")" ]] ||
+    _fail "unexpected candidates" "$(candidates)"
 }
 
 @test "cd .. goes to the parent dir picked in the filter" {
