@@ -151,11 +151,16 @@ __enhancd::cd::before()
 
 __enhancd::cd::after()
 {
-  local list
-  list="$(__enhancd::history::update)"
+  local log="${ENHANCD_DIR}/enhancd.log"
+  local tmp="${log}.$$.tmp"
 
-  if [[ -n ${list} ]]; then
-    echo "${list}" >| "${ENHANCD_DIR}/enhancd.log"
+  # The core writes the new log to a temporary file, which is then moved
+  # over the log, so a failure or another shell never sees half a log
+  if __enhancd::command::awk -f "${ENHANCD_ROOT}/functions/enhancd/lib/enhancd.awk" \
+    -- update "${log}" "${tmp}" "${PWD}" </dev/null; then
+    command mv -f "${tmp}" "${log}"
+  else
+    command rm -f "${tmp}"
   fi
 
   if [[ -n ${ENHANCD_HOOK_AFTER_CD} ]]; then

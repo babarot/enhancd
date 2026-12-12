@@ -635,6 +635,36 @@ Default is `false` (disable).
 
 </details>
 
+<details>
+<summary><strong><code>ENHANCD_LOG_LIMIT</code></strong></summary>
+
+The maximum number of directories kept in the log. When the log grows past it, the directories visited longest ago are dropped. Default is `1000`.
+
+Directories found on the first visit to a directory (its sub directories and its siblings) only fill the room the log has left, so they never push out a directory you really visited.
+
+The first time a log longer than the limit is cut, the original log is kept as `enhancd.log.bak` in `ENHANCD_DIR`.
+
+The log is updated by writing a new file and moving it over the old one. If `enhancd.log` is a symbolic link, it is replaced by a regular file.
+
+</details>
+
+<details>
+<summary><strong><code>ENHANCD_IGNORE</code></strong></summary>
+
+Colon-separated glob patterns of directories not to record in the log. A pattern is matched against the whole path: `*` matches any string including `/`, and `?` matches any one character. `dir/*` matches `dir` itself as well. Default is empty.
+
+```bash
+# bash, zsh
+export ENHANCD_IGNORE="$HOME/tmp/*:/Volumes/nas/*"
+```
+
+```fish
+# fish: quote the patterns, or fish expands them
+set -gx ENHANCD_IGNORE "$HOME/tmp/*" '/Volumes/nas/*'
+```
+
+</details>
+
 ## Known issues
 
 **Enhancd complete (fish)**:
