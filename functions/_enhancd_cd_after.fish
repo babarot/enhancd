@@ -4,16 +4,13 @@ function _enhancd_cd_after
 
     # The core writes the new log to a temporary file, which is then moved
     # over the log, so a failure or another shell never sees half a log.
-    # A setting may be a fish list; the core takes colon-separated values.
-    if env ENHANCD_LOG_LIMIT="$ENHANCD_LOG_LIMIT" \
-            ENHANCD_IGNORE=(string join : -- $ENHANCD_IGNORE) \
-            ENHANCD_FORGET=(string join : -- $ENHANCD_FORGET) \
-            (_enhancd_awk_cmd) -f "$ENHANCD_ROOT/lib/enhancd.awk" \
-            -- update "$log" "$tmp" "$PWD" </dev/null
+    # The missing dirs found while listing are forgotten (ENHANCD_FORGET)
+    if printf '%s\n' $_enhancd_forget | _enhancd_core update "$log" "$tmp" "$PWD"
         command mv -f "$tmp" "$log"
     else
         command rm -f "$tmp"
     end
+    set -g _enhancd_forget
 
     if test -n "$ENHANCD_HOOK_AFTER_CD"
         eval "$ENHANCD_HOOK_AFTER_CD"

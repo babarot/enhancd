@@ -563,7 +563,7 @@ Default is empty. You can run any commands after changing directory with enhancd
 <details>
 <summary><strong><code>ENHANCD_USE_ABBREV</code></strong></summary>
 
-Set this to `true` to abbreviate the home directory prefix to `~` when performing an interactive search.
+Set this to `true` to abbreviate the home directory prefix to `~` in the directories from the log (`cd` with no argument, `cd <name>` and `cd -`). Other lists, such as `cd ..`, show full paths.
 Using the example shown previously, all entries when searching will be shown as follows:
 
 <table>
@@ -651,7 +651,7 @@ The log is updated by writing a new file and moving it over the old one. If `enh
 <details>
 <summary><strong><code>ENHANCD_IGNORE</code></strong></summary>
 
-Colon-separated glob patterns of directories not to record in the log. A pattern is matched against the whole path: `*` matches any string including `/`, and `?` matches any one character. `dir/*` matches `dir` itself as well. Default is empty.
+Colon-separated glob patterns of directories not to record in the log, nor to offer from it. Since they are not offered, they are not checked for existence either, which helps with slow places such as network drives. A pattern is matched against the whole path: `*` matches any string including `/`, and `?` matches any one character. `dir/*` matches `dir` itself as well. Default is empty.
 
 ```bash
 # bash, zsh
@@ -662,6 +662,21 @@ export ENHANCD_IGNORE="$HOME/tmp/*:/Volumes/nas/*"
 # fish: quote the patterns, or fish expands them
 set -gx ENHANCD_IGNORE "$HOME/tmp/*" '/Volumes/nas/*'
 ```
+
+</details>
+
+<details>
+<summary><strong><code>ENHANCD_FORGET</code></strong></summary>
+
+Colon-separated glob patterns, written as for `ENHANCD_IGNORE`, of directories to remove from the log once they no longer exist. Default is empty.
+
+By default, a directory that no longer exists is not offered but stays in the log, since it may be on a volume that is only unmounted for now. Short-lived directories, such as git worktrees, can be forgotten instead:
+
+```bash
+export ENHANCD_FORGET="*/.claude/worktrees/*:*/.worktrees/*"
+```
+
+A directory is forgotten at the next `cd` after a list in which it was found missing.
 
 </details>
 

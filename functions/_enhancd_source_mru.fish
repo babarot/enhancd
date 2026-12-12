@@ -1,7 +1,8 @@
 function _enhancd_source_mru
-    test $ENHANCD_ENABLE_HYPHEN = false && echo "$OLDPWD" && return
+    if test "$ENHANCD_ENABLE_HYPHEN" = false
+        set -g _enhancd_picked "$OLDPWD"
+        return 0
+    end
 
-    _enhancd_history_list "$argv[1]" \
-        | _enhancd_filter_exclude "$HOME" \
-        | _enhancd_filter_limit "$ENHANCD_HYPHEN_NUM"
+    _enhancd_history_pick mru
 end

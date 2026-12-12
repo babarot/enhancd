@@ -15,7 +15,6 @@ load test_helper
 }
 
 @test "cd . works with ENHANCD_USE_ABBREV" {
-  known_bug bash zsh "cd . returns nothing (#216)"
   make_dirs proj/src proj/docs
   seed_log "${HOME}/proj"
   export ENHANCD_USE_ABBREV=true

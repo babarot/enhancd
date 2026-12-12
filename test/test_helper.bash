@@ -117,6 +117,10 @@ _cd_env() {
     "START_DIR=${START_DIR}"
     "OLD_DIR=${OLD_DIR:-${START_DIR}}"
   )
+  # Not CDPATH itself: it would change the cd that bats runs
+  if [[ -n ${TEST_CDPATH:-} ]]; then
+    vars+=("CDPATH=${TEST_CDPATH}")
+  fi
   # fish users keep their settings in universal variables (see _cd_exec_fish).
   for var in $(compgen -v ENHANCD_); do
     if [[ ${TEST_SHELL_NAME} != fish || ${var} == ENHANCD_TEST_* ]]; then

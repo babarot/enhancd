@@ -104,11 +104,20 @@ load test_helper
 }
 
 @test "cd <name> that matches nothing fails and stays" {
-  known_bug fish "returns 0 when nothing matches"
   make_dirs a b
   seed_log "${HOME}/a" "${HOME}/b"
   START_DIR="${HOME}/a"
   run_cd zzzzzz
   [[ ${status} -ne 0 ]]
   assert_pwd "${HOME}/a"
+}
+
+@test "cancelling the filter prints no error and fails" {
+  make_dirs a b c
+  seed_log "${HOME}/a" "${HOME}/b" "${HOME}/c"
+  START_DIR="${HOME}/a"
+  export ENHANCD_TEST_PICK=none
+  run_cd
+  assert_status 1
+  [[ ${stderr} != *directory* ]] || _fail "an error from cd" "${stderr}"
 }

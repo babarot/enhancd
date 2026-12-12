@@ -31,6 +31,12 @@ __enhancd::command::awk()
   fi
 }
 
+# __enhancd::core runs the awk core of enhancd (enhancd.awk)
+__enhancd::core()
+{
+  __enhancd::command::awk -f "${ENHANCD_ROOT}/functions/enhancd/lib/enhancd.awk" -- "${@}"
+}
+
 __enhancd::command::run()
 {
   local cond="${1}"
