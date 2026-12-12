@@ -35,14 +35,14 @@ function enhancd
                 set -a args "$OLDPWD"
 
             case "$ENHANCD_ARG_DOUBLE_DOT"
-                set -a args (_enhancd_source_parent_dirs | _enhancd_filter_interactive)
+                set -a args (_enhancd_filter_interactive -- (_enhancd_source_parent_dirs))
                 set code $status
 
             case '..'
                 set -a args ".."
 
             case "$ENHANCD_ARG_SINGLE_DOT"
-                set -a args (_enhancd_sources_current_dirs | _enhancd_filter_interactive)
+                set -a args (_enhancd_filter_interactive -- (_enhancd_sources_current_dirs))
                 set code $status
 
             case '.'

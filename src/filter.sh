@@ -6,11 +6,15 @@ __enhancd::filter::exists()
     | command xargs -0 sh -c 'exec find -H "$@" -type d -prune -print 2>/dev/null' sh
 }
 
+# __enhancd::filter::interactive [candidates] lets the user pick one of the
+# candidates (one per line), given as the argument or else on stdin.
 __enhancd::filter::interactive()
 {
-  local stdin="${1}"
+  local stdin
 
-  if [[ -z ${stdin} ]] || [[ -p /dev/stdin ]]; then
+  if (( ${#} > 0 )); then
+    stdin="${1}"
+  else
     stdin="$(command cat <&0)"
   fi
 
@@ -19,29 +23,24 @@ __enhancd::filter::interactive()
     return 1
   fi
 
-  local filter
-  filter="$(__enhancd::helper::parse_filter_string "${ENHANCD_FILTER}")"
-
-  local -i count
-  count="$(echo "${stdin}" | __enhancd::command::grep -c "")"
-
-  case "${count}" in
-    1)
-      if [[ -n ${stdin} ]]; then
-        echo "${stdin}"
-      else
-        return 1
-      fi
+  # One candidate: there is nothing to pick
+  case "${stdin}" in
+    *$'\n'*)
       ;;
     *)
-      local selected
-      selected="$(echo "${stdin}" | eval "${filter}")"
-      # Cancelled in the filter
-      if [[ -z ${selected} ]]; then
-        return 1
-      fi
-      echo "${selected}"
+      echo "${stdin}"
+      return 0
       ;;
   esac
+
+  local filter selected
+  filter="$(__enhancd::helper::parse_filter_string "${ENHANCD_FILTER}")"
+  selected="$(echo "${stdin}" | eval "${filter}")"
+
+  # Cancelled in the filter
+  if [[ -z ${selected} ]]; then
+    return 1
+  fi
+  echo "${selected}"
 }
 

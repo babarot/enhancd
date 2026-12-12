@@ -42,7 +42,7 @@ __enhancd::history::select()
     echo "no entry" >&2
     return 1
   fi
-  selected="$(printf '%s\n' "${_ENHANCD_PICKED}" | __enhancd::filter::interactive)" || return ${?}
+  selected="$(__enhancd::filter::interactive "${_ENHANCD_PICKED}")" || return ${?}
 
   # ENHANCD_USE_ABBREV shows HOME as ~ in the candidates
   if ${ENHANCD_USE_ABBREV}; then

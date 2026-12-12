@@ -24,6 +24,9 @@
 #     empty line follows the candidates, then those dirs, to be given to
 #     update.
 #
+#   parents <pwd>
+#     Print the parent dirs of pwd, nearest first, ending with /.
+#
 #   update <log> <tmp> <pwd>
 #     Write the new content of the log to <tmp> after a cd to <pwd>.
 #     The caller moves <tmp> over <log> when this exits 0.
@@ -38,6 +41,9 @@ BEGIN {
   }
   if (mode == "narrow") {
     exit narrow(ARGV[2], ARGV[3], ARGV[4])
+  }
+  if (mode == "parents") {
+    exit parents(ARGV[2])
   }
   if (mode == "update") {
     exit update(ARGV[2], ARGV[3], ARGV[4])
@@ -376,6 +382,21 @@ function distance(a, b, la, lb, max,    prev, cur, i, j, c, v, lo, x) {
     }
   }
   return prev[lb]
+}
+
+# parents prints the parent dirs of pwd, nearest first, ending with /.
+# In / itself, / is printed, so that there is something to pick.
+function parents(pwd,    d) {
+  if (pwd == "/") {
+    print "/"
+    return 0
+  }
+  d = pwd
+  while (d != "" && d != "/") {
+    sub(/\/[^\/]*$/, "", d)
+    print (d == "" ? "/" : d)
+  }
+  return 0
 }
 
 # walk_dirs stores in dirs the sub dirs of pwd and of its parent (that is,

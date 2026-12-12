@@ -109,3 +109,11 @@ parents_of() {
   assert_pwd "${HOME}/proj"
   assert_filter_not_called
 }
+
+@test "cd .. offers / in the root dir" {
+  seed_log "${HOME}"
+  START_DIR=/
+  run_cd ..
+  assert_status 0
+  assert_pwd /
+}

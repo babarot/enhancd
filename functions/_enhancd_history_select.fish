@@ -5,7 +5,7 @@ function _enhancd_history_select
         return 1
     end
 
-    set -l selected (string join \n -- $_enhancd_picked | _enhancd_filter_interactive)
+    set -l selected (_enhancd_filter_interactive -- $_enhancd_picked)
     or return 1
 
     _enhancd_unabbrev $selected
