@@ -35,7 +35,6 @@ load test_helper
 }
 
 @test "cd acts as the builtin cd when no filter in ENHANCD_FILTER is installed" {
-  known_bug fish "hangs in _enhancd_helper_parse_filter_string"
   make_dirs a b
   seed_log "${HOME}/a" "${HOME}/b"
   export ENHANCD_FILTER="no-such-filter:another-missing-one"

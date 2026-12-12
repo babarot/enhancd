@@ -203,6 +203,8 @@ _cd_exec_fish() {
     set -g fish_function_path $REPO_ROOT/functions $fish_function_path
     source $REPO_ROOT/conf.d/enhancd.fish
     builtin cd $OLD_DIR; and builtin cd $START_DIR; or exit 99
+    # fish has no OLDPWD; its own cd keeps the previous dir in dirprev
+    set -g dirprev $OLD_DIR
     set -g enhancd_test_args $argv
     source $ENHANCD_TEST_STATE/drive
     set -l code $status

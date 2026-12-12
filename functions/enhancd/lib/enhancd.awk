@@ -27,17 +27,21 @@
 #   parents <pwd>
 #     Print the parent dirs of pwd, nearest first, ending with /.
 #
-#   option <shell> <opt> <config>...
-#     Tell what to do with the option opt, given to cd in shell (bash, zsh
-#     or fish), from the options of the shell's builtin cd and the custom
-#     options in the config.ltsv files (later files override earlier
-#     ones). The first line is the action:
-#       flag   pass opt to the builtin cd
-#       run    the next lines are the func and the format of the option
-#       error  the next line is the message
-#
-#   help <shell> <config>...
-#     Print the usage, with the options that can be used now.
+#   args <shell> <pwd> <oldpwd> <log> <config> <config> <config> [<arg> <dir>]...
+#     Tell what cd does with its arguments, in shell (bash, zsh or fish).
+#     Each argument comes with the dir it names, as found by the shell
+#     (itself, or through CDPATH), or an empty string when it names none.
+#     Options come from the options of the shell's builtin cd and from the
+#     config.ltsv files (later files override earlier ones). Prints the
+#     action, then the flags for the builtin cd on one line (separated by
+#     spaces), then what the action needs:
+#       cd       the dirs to give the builtin cd, one per line
+#       pick     the kind and the query for narrow, then the output of list
+#       pick-raw the candidates for the filter, as they are
+#       current  nothing; the candidates are the dirs under the current dir
+#       run      the func and the format of a custom option
+#       print    the text to print (the usage)
+#       error    the message
 #
 #   update <log> <tmp> <pwd>
 #     Write the new content of the log to <tmp> after a cd to <pwd>.
@@ -61,11 +65,8 @@ BEGIN {
   if (mode == "parents") {
     exit parents(ARGV[2])
   }
-  if (mode == "option") {
-    exit option(ARGV[2], ARGV[3])
-  }
-  if (mode == "help") {
-    exit help(ARGV[2])
+  if (mode == "args") {
+    exit args(ARGV[2], ARGV[3], ARGV[4], ARGV[5])
   }
   if (mode == "update") {
     exit update(ARGV[2], ARGV[3], ARGV[4])
@@ -447,12 +448,12 @@ function is_builtin_flag(shell, opt,    flags, desc, n, i) {
 }
 
 # read_options reads the options in the config.ltsv files named by
-# ARGV[first] and after, in order, into opts: opts[i, label] for each
+# ARGV[first] to ARGV[last], in order, into opts: opts[i, label] for each
 # label of the i-th option. A file that cannot be read is skipped. Returns
 # how many options there are.
-function read_options(first, opts,    i, f, line, n, nf, fields, j, k) {
+function read_options(first, last, opts,    i, f, line, n, nf, fields, j, k) {
   n = 0
-  for (i = first; i < ARGC; i++) {
+  for (i = first; i <= last; i++) {
     f = ARGV[i]
     while ((getline line < f) > 0) {
       if (line ~ /^(#|\/\/)/ || line ~ /^[ \t]*$/) {
@@ -485,52 +486,53 @@ function condition_ok(cond,    sh) {
   return system(shquote(sh) " -c " shquote(cond) " </dev/null >/dev/null 2>&1") == 0
 }
 
-function option(shell, opt,    opts, n, i, found, cond, command, format) {
+# lookup finds what to do with the option opt, from the options of the
+# builtin cd and those in the config.ltsv files ARGV[first] to ARGV[last].
+# Sets res["action"] to flag, run or error, and res["command"] and
+# res["format"] for run, res["message"] for error.
+function lookup(shell, opt, first, last, res,    opts, n, i, found, cond) {
+  delete res
   if (is_builtin_flag(shell, opt)) {
-    print "flag"
-    return 0
+    res["action"] = "flag"
+    return
   }
-  n = read_options(4, opts)
+  n = read_options(first, last, opts)
   found = 0
   for (i = 1; i <= n; i++) {
     if (same(opts[i, "short"], opt) || same(opts[i, "long"], opt)) {
       found = i
     }
   }
+  res["action"] = "error"
   if (!found) {
-    print "error"
-    print opt ": no such option"
-    return 0
+    res["message"] = opt ": no such option"
+    return
   }
   cond = opts[found, "condition"]
-  command = opts[found, "func"]
-  format = opts[found, "format"]
+  res["command"] = opts[found, "func"]
+  res["format"] = opts[found, "format"]
   if (!condition_ok(cond)) {
-    print "error"
-    print opt ": does not meet '" cond "'"
-    return 0
+    res["message"] = opt ": does not meet '" cond "'"
+    return
   }
-  if (command == "") {
-    print "error"
-    print opt ": 'func' label is required"
-    return 0
+  if (res["command"] == "") {
+    res["message"] = opt ": 'func' label is required"
+    return
   }
-  if (format != "" && index(format, "%") == 0) {
-    print "error"
-    print opt ": 'format' label needs to include '%' (selected line)"
-    return 0
+  if (res["format"] != "" && index(res["format"], "%") == 0) {
+    res["message"] = opt ": 'format' label needs to include '%' (selected line)"
+    return
   }
-  print "run"
-  print command
-  print format
-  return 0
+  res["action"] = "run"
 }
 
-function help(shell,    opts, n, i, flags, desc, nflags, listed) {
+# help prints the usage, with the options that can be used now, from the
+# config.ltsv files ARGV[first] to ARGV[last]
+function help(shell, first, last,    opts, n, i, flags, desc, nflags, listed) {
   print "Usage: cd [OPTIONS] [dir]"
   print ""
   print "OPTIONS:"
-  n = read_options(3, opts)
+  n = read_options(first, last, opts)
   listed = 0
   # -h and --help first, then the options of the builtin cd, then the rest
   for (i = 1; i <= n; i++) {
@@ -564,6 +566,157 @@ function help_line(short, long, desc) {
     printf "  %s, %-15s %s\n", short, long, desc
   }
   return 1
+}
+
+# args tells what cd does with its arguments; see the comment at the top.
+# The config.ltsv files are ARGV[6] to ARGV[8], and the arguments, each
+# followed by the dir it names, start at ARGV[9].
+function args(shell, pwd, oldpwd, logfile,    flags, i, a, n, plain, dir, res, rest) {
+  flags = ""
+  n = 0
+  rest = 0
+  for (i = 9; i < ARGC; i += 2) {
+    a = ARGV[i]
+    if (rest) {
+      plain[++n] = a
+      dir[n] = ARGV[i + 1]
+      continue
+    }
+    if (same(a, "-h") || same(a, "--help")) {
+      print "print"
+      print ""
+      return help(shell, 6, 8)
+    }
+    if (is_arg("HYPHEN", a)) {
+      if (enabled("HYPHEN")) {
+        return act_pick(flags, "mru", "", logfile)
+      }
+      return act_back(flags, oldpwd)
+    }
+    if (same(a, "-")) {
+      return act_back(flags, oldpwd)
+    }
+    if (is_arg("DOUBLE_DOT", a)) {
+      if (enabled("DOUBLE_DOT")) {
+        print "pick-raw"
+        print flags
+        return parents(pwd)
+      }
+      return act_cd(flags, "..")
+    }
+    if (same(a, "..")) {
+      return act_cd(flags, "..")
+    }
+    if (is_arg("SINGLE_DOT", a)) {
+      if (enabled("SINGLE_DOT")) {
+        print "current"
+        print flags
+        return 0
+      }
+      return act_cd(flags, ".")
+    }
+    if (same(a, ".")) {
+      return act_cd(flags, ".")
+    }
+    if (is_arg("HOME", a)) {
+      return act_home(flags, logfile)
+    }
+    if (same(a, "--")) {
+      flags = add_flag(flags, a)
+      rest = 1
+      continue
+    }
+    if (substr(a, 1, 1) == "-") {
+      lookup(shell, a, 6, 8, res)
+      if (res["action"] == "flag") {
+        flags = add_flag(flags, a)
+        continue
+      }
+      if (res["action"] == "run") {
+        print "run"
+        print flags
+        print res["command"]
+        print res["format"]
+        return 0
+      }
+      print "error"
+      print ""
+      print res["message"]
+      return 0
+    }
+    plain[++n] = a
+    dir[n] = ARGV[i + 1]
+  }
+  # With ENHANCD_ARG_HOME set, that argument offers the list, and cd with
+  # no argument goes HOME as the builtin cd does
+  if (n == 0 && ENVIRON["ENHANCD_ARG_HOME"] != "") {
+    return act_cd(flags, ENVIRON["HOME"])
+  }
+  if (n == 0) {
+    return act_home(flags, logfile)
+  }
+  if (n == 1 && dir[1] != "") {
+    return act_cd(flags, dir[1])
+  }
+  if (n == 1) {
+    return act_pick(flags, "history", plain[1], logfile)
+  }
+  # More than one: as the builtin cd takes them (zsh replaces a part of
+  # the current dir, bash refuses)
+  print "cd"
+  print flags
+  for (i = 1; i <= n; i++) {
+    print plain[i]
+  }
+  return 0
+}
+
+# is_arg tells whether a is the argument set by ENHANCD_ARG_<name>
+function is_arg(name, a,    v) {
+  v = ENVIRON["ENHANCD_ARG_" name]
+  return v != "" && same(a, v)
+}
+
+# enabled tells whether ENHANCD_ENABLE_<name> is not false
+function enabled(name) {
+  return ENVIRON["ENHANCD_ENABLE_" name] != "false"
+}
+
+function add_flag(flags, f) {
+  return flags == "" ? f : flags " " f
+}
+
+function act_cd(flags, d) {
+  print "cd"
+  print flags
+  print d
+  return 0
+}
+
+# act_back goes to the previous dir, which the shell may not know yet
+function act_back(flags, oldpwd) {
+  if (oldpwd == "") {
+    print "error"
+    print ""
+    print "cd: OLDPWD not set"
+    return 0
+  }
+  return act_cd(flags, oldpwd)
+}
+
+function act_home(flags, logfile) {
+  if (enabled("HOME")) {
+    return act_pick(flags, "home", "", logfile)
+  }
+  return act_cd(flags, ENVIRON["HOME"])
+}
+
+function act_pick(flags, kind, query, logfile) {
+  print "pick"
+  print flags
+  print kind
+  print query
+  return list(logfile)
 }
 
 # walk_dirs stores in dirs the sub dirs of pwd and of its parent (that is,
