@@ -1,0 +1,20 @@
+# Tasks for developing enhancd: mise tasks lists them, mise run <task> runs
+# one. The tests need bats and the shells they run on; the demos need Docker.
+
+[tasks.test]
+description = "Run the behavior tests on bash, zsh and fish: mise run test [SHELL ...]"
+# RUN_KNOWN_BUGS=1 and TEST_AWK pass through to bats; see test/README.md
+run = '''
+#!/usr/bin/env bash
+[ $# -gt 0 ] || set -- bash zsh fish
+code=0
+for shell in "$@"; do
+  echo "==> ${shell}"
+  TEST_SHELL="${shell}" bats test || code=1
+done
+exit "${code}"
+'''
+
+[tasks.demo]
+description = "Record the demo GIFs of the README with VHS in Docker into docs/demo: mise run demo [TAPE ...]"
+file = "docs/tapes/vhs.sh"
