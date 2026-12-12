@@ -1,5 +1,14 @@
 # Changelog
 
+## [v2.5.3](https://github.com/babarot/enhancd/compare/v2.5.2...v2.5.3) - 2026-12-12
+
+### Bug fixes
+- Compare paths byte for byte in the awk core by @babarot in https://github.com/babarot/enhancd/pull/250
+- Read config.ltsv options with the awk core in all shells by @babarot in https://github.com/babarot/enhancd/pull/251
+### Improvements
+- Update the log with one awk program in all shells by @babarot in https://github.com/babarot/enhancd/pull/247
+- List the candidates from the log with the awk core by @babarot in https://github.com/babarot/enhancd/pull/249
+
 ## [v2.5.2](https://github.com/babarot/enhancd/compare/v2.5.1...v2.5.2) - 2026-12-12
 
 ### Bug fixes
