@@ -108,7 +108,7 @@ _cd_env() {
     "HOME=${HOME}"
     "PATH=${TEST_PATH}"
     "SHELL=${TEST_SHELL_PATH}"
-    "LANG=C"
+    "LANG=${TEST_LANG:-C}"
     "XDG_CONFIG_HOME=${SANDBOX}/xdg/config"
     "XDG_DATA_HOME=${SANDBOX}/xdg/data"
     "XDG_CACHE_HOME=${SANDBOX}/xdg/cache"

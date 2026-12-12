@@ -152,3 +152,28 @@ load test_helper
   assert_pwd "${HOME}/with space/back\\slash"
   assert_log_last "${HOME}/with space/back\\slash"
 }
+
+@test "ENHANCD_IGNORE takes non-ASCII and punctuation in patterns" {
+  make_dirs a '日本/x' 'a.b+c/x' axbbc
+  seed_log "${HOME}/a"
+  # A UTF-8 locale makes BSD awk read the pattern as multibyte characters
+  if [[ $(uname) == Darwin ]]; then TEST_LANG=en_US.UTF-8; else TEST_LANG=C.UTF-8; fi
+  export ENHANCD_IGNORE="${HOME}/日本/*:${HOME}/a.b+c/*"
+  run_cd "${HOME}/日本/x"
+  assert_pwd "${HOME}/日本/x"
+  [[ ${stderr} != *awk* ]] || _fail "awk failed" "${stderr}"
+  ! log_lines | grep -qF "${HOME}/日本" || _fail "an ignored dir was recorded" "$(log_lines)"
+  run_cd "${HOME}/axbbc"
+  assert_log_last "${HOME}/axbbc"
+  run_cd "${HOME}/a.b+c/x"
+  ! log_lines | grep -qF "${HOME}/a.b+c" || _fail "an ignored dir was recorded" "$(log_lines)"
+}
+
+@test "the first visit to an ignored dir does not record its siblings" {
+  make_dirs top/here top/sibling x
+  seed_log "${HOME}/x"
+  export ENHANCD_IGNORE="${HOME}/top/here"
+  run_cd top/here
+  assert_pwd "${HOME}/top/here"
+  ! log_lines | grep -qF "${HOME}/top" || _fail "the walk ran in an ignored dir" "$(log_lines)"
+}

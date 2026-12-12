@@ -164,9 +164,12 @@ function compile_patterns(list, pats,    globs, n, i, m, g) {
   return m
 }
 
-# glob_to_regex makes every character literal except * and ?. Most are put
-# in a bracket ([.]), since how a backslash escape is read differs between
-# awks; ^ and \ cannot be put in a bracket portably, so they are escaped.
+# glob_to_regex makes every character literal except * and ?. ASCII
+# punctuation is put in a bracket ([.]), since how a backslash escape is read
+# differs between awks; ^ and \ cannot be put in a bracket portably, so they
+# are escaped. Other characters are left as they are: BSD awk reads a
+# string byte by byte, and one byte of a multibyte character alone in a
+# bracket makes its regex compiler fail.
 function glob_to_regex(g,    re, i, c) {
   re = ""
   for (i = 1; i <= length(g); i++) {
@@ -175,12 +178,12 @@ function glob_to_regex(g,    re, i, c) {
       re = re ".*"
     } else if (c == "?") {
       re = re "."
-    } else if (c ~ /[A-Za-z0-9_\/-]/) {
-      re = re c
     } else if (c == "^" || c == "\\") {
       re = re "\\" c
-    } else {
+    } else if (index(" !\"#$%&'()+,.:;<=>@[]`{|}~", c) > 0) {
       re = re "[" c "]"
+    } else {
+      re = re c
     }
   }
   return re

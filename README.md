@@ -644,6 +644,8 @@ Directories found on the first visit to a directory (its sub directories and its
 
 The first time a log longer than the limit is cut, the original log is kept as `enhancd.log.bak` in `ENHANCD_DIR`.
 
+The log is updated by writing a new file and moving it over the old one. If `enhancd.log` is a symbolic link, it is replaced by a regular file.
+
 </details>
 
 <details>
