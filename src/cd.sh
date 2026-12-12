@@ -2,6 +2,8 @@ __enhancd::cd()
 {
   local -i code=0
   local -a args opts
+  _ENHANCD_PICKED=""
+  _ENHANCD_FORGET=""
 
   if ! __enhancd::cd::ready; then
     __enhancd::cd::builtin "${@:-$HOME}"
@@ -24,7 +26,8 @@ __enhancd::cd()
       "${ENHANCD_ARG_HYPHEN}")
         # If a hyphen is passed as the argument,
         # searchs from the last 10 directory items in the log
-        args+=( "$(__enhancd::sources::mru | __enhancd::filter::interactive)" )
+        __enhancd::sources::mru
+        args+=( "$(__enhancd::history::select)" )
         code=${?}
         break
         ;;
@@ -61,14 +64,16 @@ __enhancd::cd()
         break
         ;;
       "${ENHANCD_ARG_HOME}")
-        args+=( "$(__enhancd::sources::home | __enhancd::filter::interactive)" )
+        __enhancd::sources::home
+        args+=( "$(__enhancd::history::select)" )
         code=${?}
         break
         ;;
       --)
         opts+=( "${1}" )
         shift
-        args+=( "$(__enhancd::sources::history "${1}" | __enhancd::filter::interactive)" )
+        __enhancd::sources::history "${1}"
+        args+=( "$(__enhancd::history::select)" )
         code=${?}
         break
         ;;
@@ -107,7 +112,8 @@ __enhancd::cd()
         fi
         ;;
       *)
-        args+=( "$(__enhancd::sources::history "${1}" | __enhancd::filter::interactive)" )
+        __enhancd::sources::history "${1}"
+        args+=( "$(__enhancd::history::select)" )
         code=${?}
         ;;
     esac
@@ -116,7 +122,8 @@ __enhancd::cd()
 
   case ${#args[@]} in
     0)
-      args+=( "$(__enhancd::sources::home | __enhancd::filter::interactive)" )
+      __enhancd::sources::home
+      args+=( "$(__enhancd::history::select)" )
       code=${?}
       ;;
   esac
@@ -156,12 +163,13 @@ __enhancd::cd::after()
 
   # The core writes the new log to a temporary file, which is then moved
   # over the log, so a failure or another shell never sees half a log
-  if __enhancd::command::awk -f "${ENHANCD_ROOT}/functions/enhancd/lib/enhancd.awk" \
-    -- update "${log}" "${tmp}" "${PWD}" </dev/null; then
+  # The missing dirs found while listing are forgotten (ENHANCD_FORGET)
+  if printf '%s' "${_ENHANCD_FORGET}" | __enhancd::core update "${log}" "${tmp}" "${PWD}"; then
     command mv -f "${tmp}" "${log}"
   else
     command rm -f "${tmp}"
   fi
+  _ENHANCD_FORGET=""
 
   if [[ -n ${ENHANCD_HOOK_AFTER_CD} ]]; then
     eval "${ENHANCD_HOOK_AFTER_CD}"

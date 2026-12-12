@@ -21,39 +21,39 @@ __enhancd::sources::current_dirs()
 __enhancd::sources::mru()
 {
   if ! ${ENHANCD_ENABLE_HYPHEN}; then
-    echo "${OLDPWD}"
+    _ENHANCD_PICKED="${OLDPWD}"
     return 0
   fi
 
-  __enhancd::history::list "${1}" \
-    | __enhancd::filter::exclude "${HOME}" \
-    | __enhancd::filter::limit "${ENHANCD_HYPHEN_NUM}"
+  __enhancd::history::pick mru
 }
 
 __enhancd::sources::home()
 {
   if ! ${ENHANCD_ENABLE_HOME}; then
-    echo "${HOME}"
+    _ENHANCD_PICKED="${HOME}"
     return 0
   fi
 
-  {
-    echo "${HOME}"
-    __enhancd::history::list
-  } | __enhancd::filter::unique
+  __enhancd::history::pick home
 }
 
 __enhancd::sources::history()
 {
-  local dir="${1}"
+  local dir="${1}" found
+  _ENHANCD_PICKED=""
+
   if [[ -d ${dir} ]]; then
-    echo "${dir}"
+    _ENHANCD_PICKED="${dir}"
     return 0
   fi
 
   if [[ -n $CDPATH  ]]; then
-    __enhancd::command::awk -f "${ENHANCD_ROOT}/functions/enhancd/lib/cdpath.awk" -v cdpath="${CDPATH}" -v dir="${dir}" && return 0
+    if found="$(__enhancd::command::awk -f "${ENHANCD_ROOT}/functions/enhancd/lib/cdpath.awk" -v cdpath="${CDPATH}" -v dir="${dir}")"; then
+      _ENHANCD_PICKED="${found}"
+      return 0
+    fi
   fi
 
-  __enhancd::history::list "${dir}"
+  __enhancd::history::pick history "${dir}"
 }

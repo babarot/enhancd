@@ -3,6 +3,8 @@ function enhancd
     set -l args
     set -l opts
     set -l code 0
+    set -g _enhancd_picked
+    set -g _enhancd_forget
 
     if not _enhancd_cd_ready
         if not set -q argv[1]
@@ -25,7 +27,8 @@ function enhancd
             case "$ENHANCD_ARG_HYPHEN"
                 # If a hyphen is passed as the argument,
                 # searchs from the last 10 directory items in the log
-                set -a args (_enhancd_source_mru | _enhancd_filter_interactive)
+                _enhancd_source_mru
+                set -a args (_enhancd_history_select)
                 set code $status
 
             case '-'
@@ -46,12 +49,14 @@ function enhancd
                 set -a args "."
 
             case "$ENHANCED_HOME_ARG"
-                set -a args (_enhancd_source_home | _enhancd_filter_interactive)
+                _enhancd_source_home
+                set -a args (_enhancd_history_select)
                 set code $status
 
             case '--'
                 set -a opts "$argv[1]"
-                set -a args (_enhancd_source_history "$argv[2]" | _enhancd_filter_interactive)
+                _enhancd_source_history "$argv[2]"
+                set -a args (_enhancd_history_select)
                 set code $status
 
             case '-*' '--*'
@@ -90,7 +95,9 @@ function enhancd
                 end
 
             case '*'
-                set -a args (_enhancd_source_history "$argv[1]" | _enhancd_filter_interactive)
+                _enhancd_source_history "$argv[1]"
+                set -a args (_enhancd_history_select)
+                set code $status
 
         end
         set i (math "$i + 1")
@@ -98,7 +105,8 @@ function enhancd
 
     switch (count $argv)
         case '0'
-            set -a args (_enhancd_source_home | _enhancd_filter_interactive)
+            _enhancd_source_home
+            set -a args (_enhancd_history_select)
             set code $status
     end
 

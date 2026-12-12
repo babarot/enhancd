@@ -28,7 +28,6 @@ load test_helper
 }
 
 @test "ENHANCD_HYPHEN_NUM sets how many dirs cd - offers" {
-  known_bug fish "ENHANCD_HYPHEN_NUM is ignored"
   make_dirs d1 d2 d3 d4 d5
   seed_log "${HOME}/d1" "${HOME}/d2" "${HOME}/d3" "${HOME}/d4" "${HOME}/d5"
   export ENHANCD_HYPHEN_NUM=3

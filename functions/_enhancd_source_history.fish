@@ -1,17 +1,20 @@
 function _enhancd_source_history
     set -l dir "$argv[1]"
+    set -g _enhancd_picked
 
     if test -d "$dir"
-        echo "$dir"
+        set -g _enhancd_picked "$dir"
         return 0
     end
 
     if test -n "$CDPATH"
-        _enhancd_command_awk \
+        set -l found (_enhancd_command_awk \
             -f "$ENHANCD_ROOT/lib/cdpath.awk" \
-            -v cdpath="$CDPATH" \
-            -v dir="$dir" && return 0
-     end
+            -v cdpath=(string join : -- $CDPATH) \
+            -v dir="$dir")
+        and set -g _enhancd_picked $found
+        and return 0
+    end
 
-    _enhancd_history_list "$dir"
+    _enhancd_history_pick history "$dir"
 end
