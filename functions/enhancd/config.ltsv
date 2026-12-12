@@ -1,2 +1,4 @@
-# this is for fish
+# The options of enhancd, for bash, zsh and fish.
+# Your own options go in ~/.enhancd/config.ltsv or
+# ~/.config/enhancd/config.ltsv, in the same format.
 short:-h	long:--help	desc:Show help message	func:	condition:

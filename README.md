@@ -184,15 +184,13 @@ Usage: cd [OPTIONS] [dir]
 
 OPTIONS:
   -h, --help          Show help message
-  -q                  (default) quiet, no output or use of hooks
-  -s                  (default) refuse to use paths with symlinks
   -L                  (default) retain symbolic links ignoring CHASE_LINKS
   -P                  (default) resolve symbolic links as CHASE_LINKS
 
 Version: 2.3.0
 ```
 
-In enhancd, all options are defined at a configuration file ([config.ltsv](https://github.com/babarot/enhancd/blob/master/config.ltsv)). This mechanism allows you to add what you want as new option or delete unneeded default options. It uses [LTSV](http://ltsv.org/) (Labeled Tab-Separated Values) format.
+The options of the builtin `cd` of your shell (`-L` and `-P`, plus `-q` and `-s` on zsh) are passed to it as they are. Other options are defined in configuration files ([config.ltsv](https://github.com/babarot/enhancd/blob/main/functions/enhancd/config.ltsv)), so you can add your own. It uses [LTSV](http://ltsv.org/) (Labeled Tab-Separated Values) format.
 
 For example, let's say you want to use [`ghq list`](https://github.com/x-motemen/ghq) as custom inputs for `cd` command. In this case, all you have to do is just to add this one line to your any `config.ltsv`:
 
@@ -206,8 +204,8 @@ short (`*`) | a short option (e.g. `-G`)
 long (`*`) | a long option (e.g. `--ghq`)
 desc | a description for the option
 func (`*`) | a command which returns directory list (e.g. `ghq list --full-path`)
-condition | a command which determine that the option should be implemented or not (e.g. `which ghq`)
-format | a string which indicates how to format a line selected by the filter before passing cd command. `%` is replaced as a selected line and then passed to cd command (e.g. `$HOME/src/%`). This is useful for the case that input sources for the interactive filter are not a full-path.
+condition | a command which determine that the option should be implemented or not (e.g. `which ghq`). It is run with `$SHELL`, as `func` is
+format | a string which indicates how to format a line selected by the filter before passing cd command. `%` is replaced as a selected line and then passed to cd command (e.g. `$HOME/src/%` or `~/src/%`). This is useful for the case that input sources for the interactive filter are not a full-path. The format is expanded by the shell you use, so on fish write `{$HOME}`, not `${HOME}`
 
 > **Note**: `*`: A required key. But either `short` or `long` is good enough.
 
@@ -221,9 +219,11 @@ format | a string which indicates how to format a line selected by the filter be
 
 enhancd loads these `config.ltsv` files located in:
 
-1. `$ENHANCD_ROOT/config.ltsv`
+1. `functions/enhancd/config.ltsv` in enhancd itself
 2. `$ENHANCD_DIR/config.ltsv`
 3. `$HOME/.config/enhancd/config.ltsv`
+
+When the same option is defined in more than one of them, the one loaded last is used.
 
 Thanks to this feature, it's easy to add your custom option as you hope.
 

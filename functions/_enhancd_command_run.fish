@@ -1,8 +1,8 @@
+# Runs a command from config.ltsv with $SHELL, as in bash and zsh
 function _enhancd_command_run
-    set -l cond $argv[1]
-    if not set -q $SHELL
-        set SHELL "fish"
+    set -l sh $SHELL
+    if test -z "$sh"
+        set sh fish
     end
-    $SHELL -c $cond
-    return $status
+    $sh -c $argv[1]
 end
