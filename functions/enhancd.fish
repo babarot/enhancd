@@ -1,8 +1,4 @@
 function enhancd
-    set -l arg
-    set -l args
-    set -l opts
-    set -l code 0
     set -g _enhancd_picked
     set -g _enhancd_forget
 
@@ -10,97 +6,74 @@ function enhancd
         if not set -q argv[1]
             _enhancd_cd_builtin "$HOME"
         else
-            _enhancd_cd_builtin "$argv"
+            _enhancd_cd_builtin $argv
         end
         return $status
     end
 
-    # set indice to the first element
-    set -l i 1
-
-    while [ $i -le (count $argv) ]
-        switch $argv[$i]
-            case -h --help
-                _enhancd_option_help
-                return $status
-
-            case "$ENHANCD_ARG_HYPHEN"
-                # If a hyphen is passed as the argument,
-                # searchs from the last 10 directory items in the log
-                _enhancd_source_mru
-                set -a args (_enhancd_history_select)
-                set code $status
-
-            case '-'
-                set -a args "$OLDPWD"
-
-            case "$ENHANCD_ARG_DOUBLE_DOT"
-                set -a args (_enhancd_filter_interactive -- (_enhancd_source_parent_dirs))
-                set code $status
-
-            case '..'
-                set -a args ".."
-
-            case "$ENHANCD_ARG_SINGLE_DOT"
-                set -a args (_enhancd_filter_interactive -- (_enhancd_sources_current_dirs))
-                set code $status
-
-            case '.'
-                set -a args "."
-
-            case "$ENHANCED_HOME_ARG"
-                _enhancd_source_home
-                set -a args (_enhancd_history_select)
-                set code $status
-
-            case '--'
-                set -a opts "$argv[1]"
-                _enhancd_source_history "$argv[2]"
-                set -a args (_enhancd_history_select)
-                set code $status
-
-            case '-*'
-                set -l out (_enhancd_option_get $argv[$i])
-                or return 1
-                switch "$out[1]"
-                    case flag
-                        set -a opts $argv[$i]
-                    case run
-                        set -l command $out[2]
-                        set -l format $out[3]
-                        set -l selected (_enhancd_command_run "$command" | _enhancd_filter_interactive)
-                        set code $status
-                        if test -n "$format"; and test -n "$selected"
-                            set selected (_enhancd_option_format "$format" "$selected")
-                        end
-                        set -a args $selected
-                        break
-                    case '*'
-                        printf '%s\n' $out[2] >&2
-                        return 1
-                end
-
-            case '*'
-                _enhancd_source_history "$argv[1]"
-                set -a args (_enhancd_history_select)
-                set code $status
-
-        end
-        set i (math "$i + 1")
-    end
-
-    switch (count $argv)
-        case '0'
-            _enhancd_source_home
-            set -a args (_enhancd_history_select)
-            set code $status
-    end
-
-    switch "$code"
-        case '0'
-            _enhancd_cd_builtin $opts $args
+    # A dir given as it is needs no help from the core
+    if test (count $argv) -eq 1; and _enhancd_cd_plain $argv[1]
+        set -l dir (_enhancd_cd_dir $argv[1])
+        if test -n "$dir"
+            _enhancd_cd_builtin $dir
             return $status
+        end
+    end
+
+    # The core is told each argument with the dir it names, if any
+    set -l facts
+    for arg in $argv
+        set -l dir (_enhancd_cd_dir $arg)
+        set -a facts $arg "$dir"
+    end
+    set -l out (
+        _enhancd_core args fish "$PWD" "$dirprev[-1]" \
+            "$ENHANCD_DIR/enhancd.log" \
+            "$ENHANCD_ROOT/config.ltsv" \
+            "$ENHANCD_DIR/config.ltsv" \
+            "$HOME/.config/enhancd/config.ltsv" \
+            $facts </dev/null
+    )
+    or return 1
+
+    # The action, the flags for the builtin cd, then what the action needs
+    set -l action $out[1]
+    set -l opts
+    if test -n "$out[2]"
+        set opts (string split ' ' -- $out[2])
+    end
+    set -l body $out
+    set -e body[1]
+    set -e body[1]
+    set -l dirs
+
+    switch "$action"
+        case cd
+            set dirs $body
+        case pick
+            _enhancd_history_pick $body
+            set dirs (_enhancd_history_select)
+            or return 1
+        case pick-raw
+            set dirs (_enhancd_filter_interactive -- $body)
+            or return 1
+        case current
+            set dirs (_enhancd_filter_interactive -- (_enhancd_filepath_get_dirs_in_cwd))
+            or return 1
+        case run
+            set -l selected (_enhancd_command_run "$body[1]" | _enhancd_filter_interactive)
+            or return 1
+            if test -n "$body[2]"
+                set selected (_enhancd_option_format "$body[2]" "$selected")
+            end
+            set dirs $selected
+        case print
+            printf '%s\n' $body
+            return 0
         case '*'
+            printf '%s\n' $body >&2
             return 1
     end
+
+    _enhancd_cd_builtin $opts $dirs
 end

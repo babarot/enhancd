@@ -190,7 +190,7 @@ OPTIONS:
 Version: 2.3.0
 ```
 
-The options of the builtin `cd` of your shell (`-L` and `-P`, plus `-q` and `-s` on zsh) are passed to it as they are. Other options are defined in configuration files ([config.ltsv](https://github.com/babarot/enhancd/blob/main/functions/enhancd/config.ltsv)), so you can add your own. It uses [LTSV](http://ltsv.org/) (Labeled Tab-Separated Values) format.
+The options of the builtin `cd` of bash and zsh (`-L` and `-P`, plus `-q` and `-s` on zsh) are passed to it as they are. Other options are defined in configuration files ([config.ltsv](https://github.com/babarot/enhancd/blob/main/functions/enhancd/config.ltsv)), so you can add your own. It uses [LTSV](http://ltsv.org/) (Labeled Tab-Separated Values) format.
 
 For example, let's say you want to use [`ghq list`](https://github.com/x-motemen/ghq) as custom inputs for `cd` command. In this case, all you have to do is just to add this one line to your any `config.ltsv`:
 
@@ -205,7 +205,7 @@ long (`*`) | a long option (e.g. `--ghq`)
 desc | a description for the option
 func (`*`) | a command which returns directory list (e.g. `ghq list --full-path`)
 condition | a command which determine that the option should be implemented or not (e.g. `which ghq`). It is run with `$SHELL`, as `func` is
-format | a string which indicates how to format a line selected by the filter before passing cd command. `%` is replaced as a selected line and then passed to cd command (e.g. `$HOME/src/%` or `~/src/%`). This is useful for the case that input sources for the interactive filter are not a full-path. The format is expanded by the shell you use, so on fish write `{$HOME}`, not `${HOME}`
+format | a string which indicates how to format a line selected by the filter before passing cd command. `%` is replaced as a selected line and then passed to cd command (e.g. `$HOME/src/%` or `~/src/%`). This is useful for the case that input sources for the interactive filter are not a full-path. The format is expanded by the shell you use, so on fish write `$HOME`, not `${HOME}`
 
 > **Note**: `*`: A required key. But either `short` or `long` is good enough.
 
@@ -490,7 +490,7 @@ ref: [Single-dot (`.`)](#single-dot-)
 
 Enable to list visited directories limited latest 10 cases when `-` is given. Defaults to `true`.
 
-ref: [Single-dot (`.`)](#single-dot-)
+ref: [Hyphen (`-`)](#hyphen--)
 
 </details>
 
@@ -528,7 +528,7 @@ Default is `.`.
 A string to trigger a hyphen behavior. Default is `-`.
 
 If you set this variable any but `-`, it gives you a _hyphen_ behavior with that argument; i.e. backward search of directory-change history.
-Then `cd -` changes current directory to `$OLDPWD` without interactive filter.
+Then `cd -` changes current directory to `$OLDPWD` without interactive filter. On fish, which has no `OLDPWD`, it goes to the last dir in `dirprev`, as the `cd -` of fish does.
 
 In other words, you can keep the original `cd -` behavior by setting this option.
 

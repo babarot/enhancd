@@ -45,3 +45,65 @@ load test_helper
   assert_candidates "${HOME}/b" "${HOME}/c"
   assert_pwd "${HOME}/c"
 }
+
+@test "ENHANCD_ARG_HOME offers HOME and the log, as cd with no argument does" {
+  make_dirs a b
+  seed_log "${HOME}/a" "${HOME}/b"
+  export ENHANCD_ARG_HOME=@
+  START_DIR="${HOME}/a"
+  run_cd @
+  assert_candidates "${HOME}" "${HOME}/b"
+}
+
+@test "ENHANCD_ENABLE_HOME=false makes cd with no argument go HOME" {
+  make_dirs a b
+  seed_log "${HOME}/a" "${HOME}/b"
+  export ENHANCD_ENABLE_HOME=false
+  START_DIR="${HOME}/a"
+  run_cd
+  assert_status 0
+  assert_pwd "${HOME}"
+  assert_filter_not_called
+}
+
+@test "cd -- searches the log for a name starting with -" {
+  make_dirs a -b
+  seed_log "${HOME}/a" "${HOME}/-b"
+  START_DIR="${HOME}/a"
+  run_cd -- -b
+  assert_status 0
+  assert_pwd "${HOME}/-b"
+}
+
+@test "a flag of the builtin cd and a name to search the log" {
+  only_on bash zsh
+  make_dirs a real
+  ln -s "${HOME}/real" "${HOME}/link"
+  seed_log "${HOME}/a" "${HOME}/link"
+  START_DIR="${HOME}/a"
+  run_cd -P lin
+  assert_status 0
+  assert_pwd "${HOME}/real"
+}
+
+@test "two arguments go to the builtin cd as they are" {
+  only_on zsh
+  make_dirs x/a y/a
+  seed_log "${HOME}/x/a"
+  START_DIR="${HOME}/x/a"
+  run_cd x y
+  assert_status 0
+  assert_pwd "${HOME}/y/a"
+  assert_filter_not_called
+}
+
+@test "with ENHANCD_ARG_HOME set, cd with no argument goes HOME" {
+  make_dirs a b
+  seed_log "${HOME}/a" "${HOME}/b"
+  export ENHANCD_ARG_HOME=@
+  START_DIR="${HOME}/a"
+  run_cd
+  assert_status 0
+  assert_pwd "${HOME}"
+  assert_filter_not_called
+}

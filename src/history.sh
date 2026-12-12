@@ -1,12 +1,12 @@
-# __enhancd::history::pick <kind> [query] sets the candidates from the log
-# in _ENHANCD_PICKED, and the missing dirs to forget after cd in
-# _ENHANCD_FORGET. kind is history, home or mru (see enhancd.awk).
+# __enhancd::history::pick <kind> <query> <list> sets the candidates
+# from list (the output of list in enhancd.awk) in _ENHANCD_PICKED, and the
+# missing dirs to forget after cd in _ENHANCD_FORGET. kind is history, home
+# or mru (see enhancd.awk).
 __enhancd::history::pick()
 {
-  local list out
+  local list="${3}" out
   _ENHANCD_PICKED=""
 
-  list="$(__enhancd::core list "${ENHANCD_DIR}/enhancd.log" </dev/null)" || return 1
   out="$(
     {
       printf '%s\n\n' "${list}"
@@ -15,7 +15,7 @@ __enhancd::history::pick()
       if [[ -n ${list} ]]; then
         printf '%s\n' "${list}" | __enhancd::filter::exists || true
       fi
-    } | __enhancd::core narrow "${1}" "${PWD}" "${2:-}"
+    } | __enhancd::core narrow "${1}" "${PWD}" "${2}"
   )" || return 1
 
   # The candidates, then an empty line and the dirs to forget, if any
