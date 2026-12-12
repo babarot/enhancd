@@ -59,8 +59,11 @@ load test_helper
   seed_log "${HOME}/tmp/w" "${HOME}/b" "${HOME}/a"
   export ENHANCD_IGNORE="${HOME}/tmp/*"
   START_DIR="${HOME}/a"
+  export ENHANCD_TEST_PICK=2
   run_cd
   assert_candidates "${HOME}" "${HOME}/b"
+  # They stay in the log, until it grows past ENHANCD_LOG_LIMIT
+  assert_log_contains "${HOME}/tmp/w"
 }
 
 @test "missing dirs are hidden but kept in the log by default" {
