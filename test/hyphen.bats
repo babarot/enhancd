@@ -36,7 +36,6 @@ load test_helper
 }
 
 @test "ENHANCD_ENABLE_HYPHEN=false makes cd - go to the previous dir" {
-  known_bug fish "fish has no OLDPWD, so cd - cannot go back"
   make_dirs a b c
   seed_log "${HOME}/a" "${HOME}/b" "${HOME}/c"
   export ENHANCD_ENABLE_HYPHEN=false
@@ -57,7 +56,6 @@ load test_helper
 }
 
 @test "with ENHANCD_ARG_HYPHEN set, cd - goes to the previous dir" {
-  known_bug fish "fish has no OLDPWD, so cd - cannot go back"
   make_dirs a b c
   seed_log "${HOME}/a" "${HOME}/b" "${HOME}/c"
   export ENHANCD_ARG_HYPHEN=-l
@@ -66,4 +64,31 @@ load test_helper
   run_cd -
   assert_pwd "${HOME}/a"
   assert_filter_not_called
+}
+
+@test "cd - goes back to the dir before the last cd of enhancd" {
+  make_dirs a b c
+  seed_log "${HOME}/a" "${HOME}/b" "${HOME}/c"
+  export ENHANCD_ENABLE_HYPHEN=false
+  OLD_DIR="${HOME}/c"
+  START_DIR="${HOME}/b"
+  CD_CMD="cd ${HOME}/a; cd"
+  run_cd -
+  assert_status 0
+  assert_pwd "${HOME}/b"
+}
+
+@test "cd - fails when there is no previous dir" {
+  make_dirs a b
+  seed_log "${HOME}/a" "${HOME}/b"
+  export ENHANCD_ENABLE_HYPHEN=false
+  START_DIR="${HOME}/a"
+  if is_shell fish; then
+    CD_CMD="set -e dirprev; cd"
+  else
+    CD_CMD="unset OLDPWD; cd"
+  fi
+  run_cd -
+  assert_status 1
+  assert_pwd "${HOME}/a"
 }
