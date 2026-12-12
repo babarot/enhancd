@@ -31,7 +31,7 @@ TEST_SHELL_PATH="$(command -v "${TEST_SHELL}")" || {
 TEST_SHELL_NAME="$(basename "${TEST_SHELL_PATH}")"
 
 # Tools that enhancd (and the stub filter) call.
-_tools=(cat cut dirname echo env find grep head mkdir printf rm sh touch xargs)
+_tools=(cat cut dirname echo env find grep head mkdir mv printf rm sh touch tr xargs)
 
 # enhancd prefers gawk and falls back to awk. TEST_AWK names the command to
 # provide as awk instead (awk, mawk, ...); gawk is then left out, so that
