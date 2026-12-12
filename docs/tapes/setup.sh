@@ -6,7 +6,7 @@
 export HOME=/home/you
 export ENHANCD_DIR="${HOME}/.enhancd"
 export ENHANCD_FILTER=fzf
-export FZF_DEFAULT_OPTS="--height=50% --reverse --info=inline --prompt='> ' --color=bg+:-1,hl:magenta,hl+:magenta,prompt:blue,pointer:red,info:bright-black"
+export FZF_DEFAULT_OPTS="--height=50% --reverse --info=inline --prompt='> ' --color=16,fg+:-1:bold,bg+:-1,hl:magenta,hl+:magenta,prompt:blue,pointer:red,info:bright-black"
 export PATH="${HOME}/bin:${PATH}"
 
 demo_dirs=(
