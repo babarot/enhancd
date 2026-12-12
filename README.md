@@ -52,7 +52,7 @@ On zsh, load it after `compinit`.
 
 ### zsh plugin managers
 
-Any plugin manager works, as long as it loads `enhancd.plugin.zsh` (or `init.sh`).
+Any plugin manager works, as long as it loads `enhancd.plugin.zsh` (or `init.sh`) after `compinit`.
 
 [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh):
 
@@ -85,7 +85,7 @@ babarot/enhancd
 [zplug](https://github.com/zplug/zplug):
 
 ```zsh
-zplug "babarot/enhancd", use:init.sh
+zplug "babarot/enhancd", use:init.sh, defer:2
 ```
 
 ### fish
@@ -150,7 +150,7 @@ When only one directory is listed, `cd` goes there without the filter. When you 
   <img alt="cd dotfles finds dotfiles, and cd docs lists the two docs directories" src="docs/demo/query.gif" width="600">
 </picture>
 
-When `<name>` is not a directory, `cd` looks for it in the visited directories. A directory matches when its last part is close to `<name>` (it may be misspelled a little), or when its last part matches `<name>` as a regular expression.
+When `<name>` is not a directory, `cd` looks for it in the visited directories. A directory matches when its last part is close to `<name>`, so it may be misspelled a little. When none is close, the directories whose last part starts with `<name>`, read as a regular expression, are listed instead.
 
 ### `-`
 
@@ -160,7 +160,7 @@ When `<name>` is not a directory, `cd` looks for it in the visited directories. 
   <img alt="cd - lists the directories visited latest" src="docs/demo/hyphen.gif" width="600">
 </picture>
 
-Lists the `ENHANCD_HYPHEN_NUM` directories visited latest, without `HOME`. When there is no previous directory, `cd -` fails as the builtin `cd` does.
+Lists the `ENHANCD_HYPHEN_NUM` directories visited latest, without `HOME`.
 
 ### `..`
 
@@ -288,7 +288,7 @@ export ENHANCD_COMMAND=ecd
 
 ### `ENHANCD_ENABLE_*` and `ENHANCD_ARG_*`
 
-With `ENHANCD_ENABLE_*` set to `false`, the argument does what the builtin `cd` does with it: `cd` goes to `HOME`, `cd -` to the previous directory, `cd ..` to the parent, and `cd .` stays.
+With `ENHANCD_ENABLE_*` set to `false`, the argument does what the builtin `cd` does with it: `cd` goes to `HOME`, `cd -` to the previous directory (and fails when there is none), `cd ..` to the parent, and `cd .` stays.
 
 `ENHANCD_ARG_*` moves the list to another argument, and leaves the original one to the builtin `cd`. For example, with `ENHANCD_ARG_DOUBLE_DOT=...`, `cd ...` lists the parents and `cd ..` goes to the parent. With `ENHANCD_ARG_HOME=@`, `cd @` lists the visited directories and `cd` goes to `HOME`.
 

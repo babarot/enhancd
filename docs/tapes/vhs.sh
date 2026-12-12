@@ -66,14 +66,15 @@ record() {
     -v "${root}":/enhancd:ro -v "${dir}":/data:ro -v "${work}":/work \
     -w /work "${image}" "$1.tape" > "${work}/$1.log" 2>&1
 }
-# Record at most $jobs at once; a tape that failed leaves no MP4
+# Record $jobs at a time, in batches, as the bash of macOS has no wait -n.
+# A tape that failed leaves no MP4.
 running=0
 for file in "${jobs_list[@]}"; do
   record "${file}" &
   running=$((running + 1))
   if [[ ${running} -ge ${jobs} ]]; then
-    wait -n || true
-    running=$((running - 1))
+    wait || true
+    running=0
   fi
 done
 wait || true
