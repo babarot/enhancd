@@ -3,7 +3,9 @@
 function _enhancd_filter_interactive
     set -l candidates
     if test "$argv[1]" = --
-        set candidates $argv[2..-1]
+        # Not $argv[2..-1]: fish before 3.1 returns argv[1] for it
+        set -e argv[1]
+        set candidates $argv
     else
         read -z stdin
         set candidates (string split \n -- $stdin)

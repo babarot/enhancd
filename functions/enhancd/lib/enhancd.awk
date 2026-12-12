@@ -33,6 +33,10 @@
 #     Dirs on stdin (from narrow) are removed from the log.
 #
 # Written for POSIX awk: it has to work on gawk, mawk and BSD awk.
+#
+# Paths and characters are compared with same(), not with ==. macOS awk
+# compares strings by collation, and in a UTF-8 locale many characters
+# collate equal ("/x/日本" == "/x/語" is true there).
 
 BEGIN {
   mode = ARGV[1]
@@ -93,7 +97,7 @@ function update(logfile, tmp, pwd,    home, limit, n, lines, line, i, first, wal
 
   first = 1
   for (i = 1; i <= n; i++) {
-    if (lines[i] == pwd) {
+    if (same(lines[i], pwd)) {
       first = 0
       break
     }
@@ -117,7 +121,7 @@ function update(logfile, tmp, pwd,    home, limit, n, lines, line, i, first, wal
   if (home != "") {
     seq[++s] = home
   }
-  if (!match_any(pwd, ignore) || pwd == home) {
+  if (!match_any(pwd, ignore) || same(pwd, home)) {
     seq[++s] = pwd
   }
 
@@ -221,10 +225,10 @@ function narrow(kind, pwd, query,    home, line, n, checked, found, nfound, dirs
     limit = (limit ~ /^[0-9]+$/) ? limit + 0 : 10
   }
   for (i = 1; i <= d; i++) {
-    if (dirs[i] == pwd || (dirs[i] in seen)) {
+    if (same(dirs[i], pwd) || (dirs[i] in seen)) {
       continue
     }
-    if (kind == "mru" && dirs[i] == home) {
+    if (kind == "mru" && same(dirs[i], home)) {
       continue
     }
     if (limit >= 0 && o >= limit) {
@@ -243,7 +247,7 @@ function narrow(kind, pwd, query,    home, line, n, checked, found, nfound, dirs
   if (nfound > 0 && compile_patterns(ENVIRON["ENHANCD_FORGET"], forget) > 0) {
     nf = 0
     for (i = 1; i <= n; i++) {
-      if (!(checked[i] in found) && checked[i] != home && match_any(checked[i], forget)) {
+      if (!(checked[i] in found) && !same(checked[i], home) && match_any(checked[i], forget)) {
         if (nf++ == 0) {
           print ""
         }
@@ -256,13 +260,13 @@ function narrow(kind, pwd, query,    home, line, n, checked, found, nfound, dirs
 
 # abbrev shows HOME as ~ when ENHANCD_USE_ABBREV is true.
 function abbrev(path, home) {
-  if (ENVIRON["ENHANCD_USE_ABBREV"] != "true" || home == "" || home == "/") {
+  if (ENVIRON["ENHANCD_USE_ABBREV"] != "true" || home == "" || same(home, "/")) {
     return path
   }
-  if (path == home) {
+  if (same(path, home)) {
     return "~"
   }
-  if (substr(path, 1, length(home) + 1) == home "/") {
+  if (same(substr(path, 1, length(home) + 1), home "/")) {
     return "~" substr(path, length(home) + 1)
   }
   return path
@@ -360,7 +364,7 @@ function distance(a, b, la, lb, max,    prev, cur, i, j, c, v, lo, x) {
     cur[0] = i
     lo = i
     for (j = 1; j <= lb; j++) {
-      v = prev[j - 1] + (c == substr(b, j, 1) ? 0 : 1)
+      v = prev[j - 1] + (same(c, substr(b, j, 1)) ? 0 : 1)
       x = prev[j] + 1
       if (x < v) {
         v = x
@@ -385,16 +389,14 @@ function distance(a, b, la, lb, max,    prev, cur, i, j, c, v, lo, x) {
 }
 
 # parents prints the parent dirs of pwd, nearest first, ending with /.
-# In / itself, / is printed, so that there is something to pick.
-function parents(pwd,    d) {
-  if (pwd == "/") {
-    print "/"
-    return 0
-  }
+# One per slash in pwd, so / itself prints /, and a path that is not
+# absolute cannot loop.
+function parents(pwd,    d, n, i) {
   d = pwd
-  while (d != "" && d != "/") {
+  n = gsub(/\//, "/", d)
+  for (i = 0; i < n; i++) {
     sub(/\/[^\/]*$/, "", d)
-    print (d == "" ? "/" : d)
+    print (length(d) == 0 ? "/" : d)
   }
   return 0
 }
@@ -405,11 +407,11 @@ function parents(pwd,    d) {
 function walk_dirs(pwd, dirs,    parent, cmd, line, w) {
   parent = pwd
   sub(/\/[^\/]*$/, "", parent)
-  if (parent == "") {
+  if (length(parent) == 0) {
     parent = "/"
   }
   cmd = "find " shquote(pwd)
-  if (parent != pwd) {
+  if (!same(parent, pwd)) {
     cmd = cmd " " shquote(parent)
   }
   cmd = cmd " -maxdepth 1 -type d -name '.*' -prune -o -type d -print 2>/dev/null"
@@ -469,6 +471,11 @@ function glob_to_regex(g,    re, i, c) {
     }
   }
   return re
+}
+
+# same tells whether a and b are the same string, byte for byte
+function same(a, b) {
+  return length(a) == length(b) && (length(a) == 0 || index(a, b) == 1)
 }
 
 function match_any(s, pats,    i) {
