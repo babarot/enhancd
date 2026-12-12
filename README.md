@@ -156,7 +156,7 @@ $ cd .
   src/
 ```
 
-This would be very useful to find a directory you want to visit within current directory. It uses `find` command internally to list directories but it would be good to install `fd` ([sharkdp/fd](https://github.com/sharkdp/fd)) command. It'll be more fast and also be included hidden directories into the list if `fd` is used.
+This would be very useful to find a directory you want to visit within current directory. It uses `find` command internally to list directories but it would be good to install `fd` ([sharkdp/fd](https://github.com/sharkdp/fd)) command. It'll be more fast and also be included hidden directories into the list if `fd` is used. Without `fd`, hidden directories are left out; with `fd`, `.git` and the directories ignored by `.gitignore` are.
 
 To disable this feature, set `ENHANCD_ENABLE_SINGLE_DOT` to `false`.
 
@@ -643,7 +643,7 @@ Default is `false` (disable).
 
 The maximum number of directories kept in the log. When the log grows past it, the directories visited longest ago are dropped. Default is `1000`.
 
-Directories found on the first visit to a directory (its sub directories and its siblings) only fill the room the log has left, so they never push out a directory you really visited.
+Directories found on the first visit to a directory (its parent, its sub directories and its siblings) only fill the room the log has left, so they never push out a directory you really visited.
 
 The first time a log longer than the limit is cut, the original log is kept as `enhancd.log.bak` in `ENHANCD_DIR`.
 
@@ -672,7 +672,7 @@ export ENHANCD_IGNORE="/tmp/*:/private/tmp/*:$HOME/Downloads/*:/Volumes/nas/*"
 set -gx ENHANCD_IGNORE '/tmp/*' '/private/tmp/*' "$HOME/Downloads/*" '/Volumes/nas/*'
 ```
 
-Directories already in the log are not removed when they start to match. They are no longer offered, and leave the log as it grows past `ENHANCD_LOG_LIMIT`.
+Directories already in the log are not removed when they start to match. They are no longer offered, and leave the log as it grows past `ENHANCD_LOG_LIMIT`. `HOME` is always recorded and offered, even if a pattern matches it.
 
 </details>
 
@@ -695,7 +695,7 @@ set -gx ENHANCD_FORGET '*/.claude/worktrees/*' '*/.worktrees/*'
 
 Unlike `ENHANCD_IGNORE`, these directories are recorded and offered while they exist.
 
-A directory is forgotten when `cd` lists the directories from the log (`cd` with no argument, `cd <name>` or `cd -`), finds it missing, and then goes to the directory picked. Nothing is forgotten when the filter is cancelled.
+Missing directories are removed when you next go to a directory picked from the log (`cd` with no argument, `cd <name>` or `cd -`). Cancelling the filter removes nothing.
 
 </details>
 
