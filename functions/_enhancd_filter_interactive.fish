@@ -1,35 +1,33 @@
+# _enhancd_filter_interactive [-- candidates...] lets the user pick one of
+# the candidates, given as arguments after -- or else on stdin, one per line.
 function _enhancd_filter_interactive
-    set -l stdin "$argv[1]"
-
-    if test -z "$stdin"; or test -p /dev/stdin
+    set -l candidates
+    if test "$argv[1]" = --
+        # Not $argv[2..-1]: fish before 3.1 returns argv[1] for it
+        set -e argv[1]
+        set candidates $argv
+    else
         read -z stdin
+        set candidates (string split \n -- $stdin)
     end
+    # Empty lines are not candidates
+    set candidates (string match -v -- "" $candidates)
 
-    # read -z keeps the trailing newline, which would be passed on as an
-    # empty candidate; string collect drops it
-    set stdin (printf '%s' "$stdin" | string collect)
-
-    if test -z "$stdin"
-        echo "no entry" >&2
-        return 1
+    switch (count $candidates)
+        case 0
+            echo "no entry" >&2
+            return 1
+        case 1
+            # One candidate: there is nothing to pick
+            echo $candidates[1]
+            return 0
     end
 
     set -l filter (_enhancd_helper_parse_filter_string "$ENHANCD_FILTER")
-    set -l count (echo "$stdin" | _enhancd_command_grep -c "")
-
-    switch "$count"
-        case '1'
-            if test -n "$stdin"
-                echo "$stdin"
-            else
-                return 1
-            end
-
-        case '*'
-            set -l selected (echo "$stdin" | eval "$filter")
-            if test -z "$selected"
-                return 1
-            end
-            echo "$selected"
+    set -l selected (string join \n -- $candidates | eval "$filter")
+    # Cancelled in the filter
+    if test -z "$selected"
+        return 1
     end
+    echo "$selected"
 end

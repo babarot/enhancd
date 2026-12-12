@@ -42,7 +42,7 @@ __enhancd::cd()
         # it behaves like a zsh-bd plugin
         # In short, you can jump back to a specific directory,
         # without doing `cd ../../..`
-        args+=( "$(__enhancd::sources::parent_dirs | __enhancd::filter::interactive)" )
+        args+=( "$(__enhancd::filter::interactive "$(__enhancd::sources::parent_dirs)")" )
         code=${?}
         break
         ;;
@@ -53,7 +53,7 @@ __enhancd::cd()
         break
         ;;
       "${ENHANCD_ARG_SINGLE_DOT}")
-        args+=( "$(__enhancd::sources::current_dirs | __enhancd::filter::interactive)" )
+        args+=( "$(__enhancd::filter::interactive "$(__enhancd::sources::current_dirs)")" )
         code=${?}
         break
         ;;

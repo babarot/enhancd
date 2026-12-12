@@ -6,7 +6,7 @@ __enhancd::filepath::split()
 
 __enhancd::filepath::get_parent_dirs()
 {
-  __enhancd::command::awk -f "${ENHANCD_ROOT}/functions/enhancd/lib/step_by_step.awk" -v dir="${1:-$PWD}"
+  __enhancd::core parents "${1:-$PWD}" </dev/null
 }
 
 
