@@ -156,7 +156,7 @@ $ cd .
   src/
 ```
 
-This would be very useful to find a directory you want to visit within current directory. It uses `find` command internally to list directories but it would be good to install `fd` ([sharkdp/fd](https://github.com/sharkdp/fd)) command. It'll be more fast and also be included hidden directories into the list if `fd` is used.
+This would be very useful to find a directory you want to visit within current directory. It uses `find` command internally to list directories but it would be good to install `fd` ([sharkdp/fd](https://github.com/sharkdp/fd)) command. It'll be more fast and also be included hidden directories into the list if `fd` is used. Without `fd`, hidden directories are left out; with `fd`, `.git` and the directories ignored by `.gitignore` are.
 
 To disable this feature, set `ENHANCD_ENABLE_SINGLE_DOT` to `false`.
 
@@ -488,7 +488,7 @@ ref: [Single-dot (`.`)](#single-dot-)
 <details>
 <summary><strong><code>ENHANCD_ENABLE_HYPHEN</code></strong></summary>
 
-Enable to list visited directories limited latest 10 cases when `-` is given. Defaults to `true`.
+Enable to list the directories visited latest (`ENHANCD_HYPHEN_NUM` of them) when `-` is given. When set it to `false`, `cd -` goes to the previous directory as builtin `cd` does. Defaults to `true`.
 
 ref: [Hyphen (`-`)](#hyphen--)
 
@@ -519,6 +519,9 @@ In other words, you can keep original `cd ..` behavior by this option.
 
 You can customize the single-dot (`.`) argument for enhancd by this environment variable.
 Default is `.`.
+
+If you set this variable any but `.`, it gives you the _single-dot_ behavior with that argument; i.e. listing sub directories.
+Then `cd .` stays in the current directory as builtin `cd` does.
 
 </details>
 
@@ -640,28 +643,36 @@ Default is `false` (disable).
 
 The maximum number of directories kept in the log. When the log grows past it, the directories visited longest ago are dropped. Default is `1000`.
 
-Directories found on the first visit to a directory (its sub directories and its siblings) only fill the room the log has left, so they never push out a directory you really visited.
+Directories found on the first visit to a directory (its parent, its sub directories and its siblings) only fill the room the log has left, so they never push out a directory you really visited.
 
 The first time a log longer than the limit is cut, the original log is kept as `enhancd.log.bak` in `ENHANCD_DIR`.
 
 The log is updated by writing a new file and moving it over the old one. If `enhancd.log` is a symbolic link, it is replaced by a regular file.
+
+To keep directories you do not go back to from filling the log, see `ENHANCD_IGNORE` and `ENHANCD_FORGET`.
 
 </details>
 
 <details>
 <summary><strong><code>ENHANCD_IGNORE</code></strong></summary>
 
-Colon-separated glob patterns of directories not to record in the log, nor to offer from it. Since they are not offered, they are not checked for existence either, which helps with slow places such as network drives. A pattern is matched against the whole path: `*` matches any string including `/`, and `?` matches any one character. `dir/*` matches `dir` itself as well. Default is empty.
+Colon-separated glob patterns of directories not to record in the log, nor to offer from it. Default is empty.
+
+It is for directories you do not go back to, such as temporary ones, which would otherwise fill the log and the list. It also helps with slow places such as network drives: directories that are not offered are not checked for existence either, so `cd` does not wait on them.
+
+A pattern is matched against the whole path: `*` matches any string including `/`, and `?` matches any one character. `dir/*` matches `dir` itself as well.
 
 ```bash
 # bash, zsh
-export ENHANCD_IGNORE="$HOME/tmp/*:/Volumes/nas/*"
+export ENHANCD_IGNORE="/tmp/*:/private/tmp/*:$HOME/Downloads/*:/Volumes/nas/*"
 ```
 
 ```fish
 # fish: quote the patterns, or fish expands them
-set -gx ENHANCD_IGNORE "$HOME/tmp/*" '/Volumes/nas/*'
+set -gx ENHANCD_IGNORE '/tmp/*' '/private/tmp/*' "$HOME/Downloads/*" '/Volumes/nas/*'
 ```
+
+Directories already in the log are not removed when they start to match. They are no longer offered, and leave the log as it grows past `ENHANCD_LOG_LIMIT`. `HOME` is always recorded and offered, even if a pattern matches it.
 
 </details>
 
@@ -670,7 +681,7 @@ set -gx ENHANCD_IGNORE "$HOME/tmp/*" '/Volumes/nas/*'
 
 Colon-separated glob patterns, written as for `ENHANCD_IGNORE`, of directories to remove from the log once they no longer exist. Default is empty.
 
-By default, a directory that no longer exists is not offered but stays in the log, since it may be on a volume that is only unmounted for now. Short-lived directories, such as git worktrees, can be forgotten instead:
+By default, a directory that no longer exists is not offered but stays in the log, since it may be on a volume that is only unmounted for now. Directories that are made and removed all the time, such as git worktrees, then stay in the log until `ENHANCD_LOG_LIMIT` pushes them out. Listing them here removes them as soon as they are found missing:
 
 ```bash
 # bash, zsh
@@ -682,7 +693,9 @@ export ENHANCD_FORGET="*/.claude/worktrees/*:*/.worktrees/*"
 set -gx ENHANCD_FORGET '*/.claude/worktrees/*' '*/.worktrees/*'
 ```
 
-A directory is forgotten when `cd` lists the directories from the log (`cd` with no argument, `cd <name>` or `cd -`), finds it missing, and then goes to the directory picked. Nothing is forgotten when the filter is cancelled.
+Unlike `ENHANCD_IGNORE`, these directories are recorded and offered while they exist.
+
+Missing directories are removed when you next go to a directory picked from the log (`cd` with no argument, `cd <name>` or `cd -`). Cancelling the filter removes nothing.
 
 </details>
 

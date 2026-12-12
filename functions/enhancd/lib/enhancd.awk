@@ -86,7 +86,7 @@ BEGIN {
 # oldest entries are dropped down to ENHANCD_LOG_LIMIT. Since the walk comes
 # first, it only fills room the log has left, and never pushes out a dir
 # that was really visited.
-function update(logfile, tmp, pwd,    home, limit, n, lines, line, i, first, walk, w, seq, s, seen, kept, k, bak, forget) {
+function update(logfile, tmp, pwd,    home, limit, n, lines, line, i, first, walk, w, seq, s, seen, kept, k, bak, forget, ignore) {
   if (logfile == "" || tmp == "" || pwd == "") {
     print "enhancd: update: too few arguments" > "/dev/stderr"
     return 2

@@ -14,9 +14,6 @@ export ENHANCD_ARG_SINGLE_DOT="${ENHANCD_ARG_SINGLE_DOT:-.}"
 export ENHANCD_ARG_HYPHEN="${ENHANCD_ARG_HYPHEN:--}"
 export ENHANCD_ARG_HOME="${ENHANCD_ARG_HOME:-}"
 export ENHANCD_HYPHEN_NUM="${ENHANCD_HYPHEN_NUM:-10}"
-export ENHANCD_COMPLETION_DEFAULT
-export ENHANCD_COMPLETION_KEYBIND="${ENHANCD_COMPLETION_KEYBIND:-^I}"
-export ENHANCD_COMPLETION_BEHAVIOR="${ENHANCD_COMPLETION_BEHAVIOR:-default}"
 export ENHANCD_USE_ABBREV="${ENHANCD_USE_ABBREV:-false}"
 export ENHANCD_LOG_LIMIT
 export ENHANCD_IGNORE
@@ -38,14 +35,6 @@ for src in ${ENHANCD_ROOT}/src/*.sh
 do
   source "${src}"
 done
-
-# custom sources
-if [[ -d ${ENHANCD_DIR}/sources ]]; then
-  for src in $(command find "${ENHANCD_DIR}/sources" -name "*\.sh")
-  do
-    source "${src}"
-  done
-fi
 
 # make a log file and a root directory
 if [[ ! -d ${ENHANCD_DIR} ]]; then

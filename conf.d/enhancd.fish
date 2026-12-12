@@ -17,11 +17,6 @@ function __enhancd_install --on-event enhancd_install
     set -Ux ENHANCD_HYPHEN_NUM 10
     set -Ux ENHANCD_USE_ABBREV false
 
-    set -Ux ENHANCD_COMPLETION_DEFAULT 1
-    set -Ux ENHANCD_COMPLETION_BEHAVIOR "default"
-
-    set -Ux ENHANCD_COMPLETION_KEYBIND "^I"
-
     set -Ux _ENHANCD_VERSION (command cat "$root/VERSION")
 
     # Set the filters if empty
