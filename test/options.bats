@@ -9,7 +9,6 @@ write_config() {
 }
 
 @test "cd --help prints the usage and the options" {
-  known_bug fish "options are not listed (#233)"
   make_dirs a
   seed_log "${HOME}/a"
   run_cd --help
@@ -20,7 +19,6 @@ write_config() {
 }
 
 @test "cd -h prints the usage" {
-  known_bug fish "-h is not handled (#233)"
   make_dirs a
   seed_log "${HOME}/a"
   run_cd -h
@@ -29,7 +27,6 @@ write_config() {
 }
 
 @test "cd --help lists custom options from config.ltsv" {
-  known_bug fish "options are not listed (#233)"
   make_dirs a
   seed_log "${HOME}/a"
   write_config $'short:-G\tlong:--ghq\tdesc:Show ghq path\tfunc:echo x\tcondition:'
@@ -38,7 +35,6 @@ write_config() {
 }
 
 @test "a custom option offers the output of its func" {
-  known_bug fish "config.ltsv files are not read"
   make_dirs a p1 p2
   seed_log "${HOME}/a"
   write_config $'short:-G\tlong:--ghq\tdesc:test\tfunc:echo '"${HOME}/p1; echo ${HOME}/p2"$'\tcondition:'
@@ -50,7 +46,6 @@ write_config() {
 }
 
 @test "a custom option also works by its long name" {
-  known_bug fish "config.ltsv files are not read"
   make_dirs a p1 p2
   seed_log "${HOME}/a"
   write_config $'short:-G\tlong:--ghq\tdesc:test\tfunc:echo '"${HOME}/p1; echo ${HOME}/p2"$'\tcondition:'
@@ -59,7 +54,6 @@ write_config() {
 }
 
 @test "the format label turns the picked line into a path" {
-  known_bug fish "config.ltsv files are not read"
   make_dirs a base/p1 base/p2
   seed_log "${HOME}/a"
   write_config $'short:-G\tlong:\tdesc:test\tfunc:echo p1; echo p2\tcondition:\tformat:$HOME/base/%'
@@ -108,4 +102,74 @@ write_config() {
   run_cd -L link
   assert_status 0
   assert_pwd "${HOME}/link"
+}
+
+@test "cd --help lists the options of the builtin cd of the shell" {
+  make_dirs a
+  seed_log "${HOME}/a"
+  run_cd --help
+  if is_shell zsh; then
+    [[ ${output} == *"-q "* && ${output} == *"-P "* ]] || _fail "-q or -P is not listed"
+  elif is_shell bash; then
+    [[ ${output} != *"-q "* && ${output} == *"-P "* ]] || _fail "wrong builtin options"
+  else
+    [[ ${output} != *"-q "* && ${output} != *"-P "* ]] || _fail "fish cd has no such options"
+  fi
+}
+
+@test "cd --help lists only the options whose condition holds" {
+  make_dirs a
+  seed_log "${HOME}/a"
+  write_config \
+    $'short:-Y\tlong:\tdesc:shown\tfunc:echo /\tcondition:true' \
+    $'short:-N\tlong:\tdesc:hidden\tfunc:echo /\tcondition:false'
+  run_cd --help
+  [[ ${output} == *"-Y"*"shown"* ]] || _fail "-Y is not listed"
+  [[ ${output} != *"hidden"* ]] || _fail "-N is listed"
+}
+
+@test "an option in ~/.config/enhancd overrides the one in ENHANCD_DIR" {
+  make_dirs a p1 p2
+  seed_log "${HOME}/a"
+  mkdir -p "${ENHANCD_DIR}"
+  printf '%s\n' $'short:-G\tlong:\tdesc:old\tfunc:echo '"${HOME}/p1"$'\tcondition:' >"${ENHANCD_DIR}/config.ltsv"
+  write_config $'short:-G\tlong:\tdesc:new\tfunc:echo '"${HOME}/p2"$'\tcondition:'
+  run_cd -G
+  assert_pwd "${HOME}/p2"
+}
+
+@test "the format puts the picked line in every %, as text" {
+  make_dirs a 'base/p 1/p 1'
+  seed_log "${HOME}/a"
+  write_config $'short:-G\tlong:\tdesc:test\tfunc:echo "p 1"\tcondition:\tformat:$HOME/base/%/%'
+  run_cd -G
+  assert_status 0
+  assert_pwd "${HOME}/base/p 1/p 1"
+}
+
+@test "the picked line is not run as code" {
+  make_dirs a base
+  seed_log "${HOME}/a"
+  write_config $'short:-G\tlong:\tdesc:test\tfunc:echo \'$(touch $HOME/ran)\'\tcondition:\tformat:$HOME/base/%'
+  run_cd -G
+  [[ ! -e ${HOME}/ran ]] || _fail "the picked line was run"
+}
+
+@test "two flags of the builtin cd print nothing" {
+  only_on bash zsh
+  make_dirs a
+  seed_log "${HOME}/a"
+  run_cd -L -P a
+  assert_status 0
+  [[ -z ${output} ]] || _fail "printed: ${output}"
+  assert_pwd "${HOME}/a"
+}
+
+@test "a format starting with ~ is expanded" {
+  make_dirs a src/p1
+  seed_log "${HOME}/a"
+  write_config $'short:-T\tlong:\tdesc:test\tfunc:echo p1\tcondition:\tformat:~/src/%'
+  run_cd -T
+  assert_status 0
+  assert_pwd "${HOME}/src/p1"
 }

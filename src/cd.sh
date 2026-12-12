@@ -2,6 +2,7 @@ __enhancd::cd()
 {
   local -i code=0
   local -a args opts
+  local out action rest command format selected
   _ENHANCD_PICKED=""
   _ENHANCD_FORGET=""
 
@@ -20,7 +21,7 @@ __enhancd::cd()
   do
     case "${1}" in
       -h | --help)
-        __enhancd::ltsv::open | __enhancd::command::awk -f "${ENHANCD_ROOT}/functions/enhancd/lib/help.awk"
+        __enhancd::option::help
         return ${?}
         ;;
       "${ENHANCD_ARG_HYPHEN}")
@@ -78,38 +79,32 @@ __enhancd::cd()
         break
         ;;
       -* | --*)
-        if __enhancd::helper::is_default_flag "${1}"; then
-          opts+=( "${1}" )
-        else
-          local opt="${1}"
-          local func cond format
-          cond="$(__enhancd::ltsv::get "${opt}" "condition")"
-          func="$(__enhancd::ltsv::get "${opt}" "func")"
-          format="$(__enhancd::ltsv::get "${opt}" "format")"
-          if ! __enhancd::command::run "${cond}" &>/dev/null; then
-            echo "${opt}: does not meet '${cond}'" >&2
-            return 1
-          fi
-          if [[ -z ${func} ]]; then
-            echo "${opt}: 'func' label is required" >&2
-            return 1
-          fi
-          if [[ -n ${format} ]] && [[ ${format//\%/} == "${format}" ]]; then
-            echo "${opt}: 'format' label needs to include '%' (selected line)" >&2
-            return 1
-          fi
-          local selected
-          if [[ -z ${format} ]]; then
-            selected="$(__enhancd::command::run "${func}" | __enhancd::filter::interactive)"
+        out="$(__enhancd::option::get "${1}")" || return 1
+        action="${out%%$'\n'*}"
+        rest="${out#*$'\n'}"
+        case "${action}" in
+          flag)
+            opts+=( "${1}" )
+            ;;
+          run)
+            command="${rest%%$'\n'*}"
+            format=""
+            if [[ ${rest} == *$'\n'* ]]; then
+              format="${rest#*$'\n'}"
+            fi
+            selected="$(__enhancd::command::run "${command}" | __enhancd::filter::interactive)"
             code=${?}
-          else
-            # format is maybe including $HOME etc. need magic line of 'eval printf' to expand that.
-            selected="$(__enhancd::command::run "${func}" | __enhancd::filter::interactive | xargs -I% echo $(eval printf "%s" "${format}"))"
-            code=${?}
-          fi
-          args+=( "${selected}" )
-          break
-        fi
+            if [[ -n ${format} ]] && [[ -n ${selected} ]]; then
+              selected="$(__enhancd::option::format "${format}" "${selected}")"
+            fi
+            args+=( "${selected}" )
+            break
+            ;;
+          *)
+            echo "${rest}" >&2
+            return 1
+            ;;
+        esac
         ;;
       *)
         __enhancd::sources::history "${1}"

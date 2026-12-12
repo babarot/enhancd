@@ -1,16 +1,3 @@
-# Overrides grep command
-__enhancd::command::grep()
-{
-  {
-    if [[ -n ${1} ]] && [[ -f ${1} ]]; then
-      command cat "${1}"
-      shift
-    else
-      command cat <&0
-    fi
-  } | command grep "${@}" 2>/dev/null
-}
-
 # Returns true if the argument exists in PATH such as "which" command
 __enhancd::command::which()
 {

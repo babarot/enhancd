@@ -27,6 +27,18 @@
 #   parents <pwd>
 #     Print the parent dirs of pwd, nearest first, ending with /.
 #
+#   option <shell> <opt> <config>...
+#     Tell what to do with the option opt, given to cd in shell (bash, zsh
+#     or fish), from the options of the shell's builtin cd and the custom
+#     options in the config.ltsv files (later files override earlier
+#     ones). The first line is the action:
+#       flag   pass opt to the builtin cd
+#       run    the next lines are the func and the format of the option
+#       error  the next line is the message
+#
+#   help <shell> <config>...
+#     Print the usage, with the options that can be used now.
+#
 #   update <log> <tmp> <pwd>
 #     Write the new content of the log to <tmp> after a cd to <pwd>.
 #     The caller moves <tmp> over <log> when this exits 0.
@@ -48,6 +60,12 @@ BEGIN {
   }
   if (mode == "parents") {
     exit parents(ARGV[2])
+  }
+  if (mode == "option") {
+    exit option(ARGV[2], ARGV[3])
+  }
+  if (mode == "help") {
+    exit help(ARGV[2])
   }
   if (mode == "update") {
     exit update(ARGV[2], ARGV[3], ARGV[4])
@@ -399,6 +417,153 @@ function parents(pwd,    d, n, i) {
     print (length(d) == 0 ? "/" : d)
   }
   return 0
+}
+
+# builtin_flags stores in flags the options of the builtin cd of shell,
+# with their descriptions, in the order to list them. Returns how many.
+function builtin_flags(shell, flags, desc,    n) {
+  n = 0
+  if (shell == "zsh") {
+    flags[++n] = "-q"; desc[n] = "(default) quiet, no output or use of hooks"
+    flags[++n] = "-s"; desc[n] = "(default) refuse to use paths with symlinks"
+  }
+  if (shell == "bash" || shell == "zsh") {
+    flags[++n] = "-L"; desc[n] = "(default) retain symbolic links ignoring CHASE_LINKS"
+    flags[++n] = "-P"; desc[n] = "(default) resolve symbolic links as CHASE_LINKS"
+  }
+  return n
+}
+
+# is_builtin_flag tells whether opt is an option of the builtin cd of shell
+function is_builtin_flag(shell, opt,    flags, desc, n, i) {
+  n = builtin_flags(shell, flags, desc)
+  for (i = 1; i <= n; i++) {
+    if (same(flags[i], opt)) {
+      return 1
+    }
+  }
+  # Accepted by bash, not listed
+  return shell == "bash" && (same(opt, "-e") || same(opt, "-@"))
+}
+
+# read_options reads the options in the config.ltsv files named by
+# ARGV[first] and after, in order, into opts: opts[i, label] for each
+# label of the i-th option. A file that cannot be read is skipped. Returns
+# how many options there are.
+function read_options(first, opts,    i, f, line, n, nf, fields, j, k) {
+  n = 0
+  for (i = first; i < ARGC; i++) {
+    f = ARGV[i]
+    while ((getline line < f) > 0) {
+      if (line ~ /^(#|\/\/)/ || line ~ /^[ \t]*$/) {
+        continue
+      }
+      n++
+      nf = split(line, fields, "\t")
+      for (j = 1; j <= nf; j++) {
+        k = index(fields[j], ":")
+        if (k > 0) {
+          opts[n, substr(fields[j], 1, k - 1)] = substr(fields[j], k + 1)
+        }
+      }
+    }
+    close(f)
+  }
+  return n
+}
+
+# condition_ok tells whether the condition of an option holds: it is run
+# with $SHELL, as the func is, with no output.
+function condition_ok(cond,    sh) {
+  if (cond == "") {
+    return 1
+  }
+  sh = ENVIRON["SHELL"]
+  if (sh == "") {
+    sh = "sh"
+  }
+  return system(shquote(sh) " -c " shquote(cond) " </dev/null >/dev/null 2>&1") == 0
+}
+
+function option(shell, opt,    opts, n, i, found, cond, command, format) {
+  if (is_builtin_flag(shell, opt)) {
+    print "flag"
+    return 0
+  }
+  n = read_options(4, opts)
+  found = 0
+  for (i = 1; i <= n; i++) {
+    if (same(opts[i, "short"], opt) || same(opts[i, "long"], opt)) {
+      found = i
+    }
+  }
+  if (!found) {
+    print "error"
+    print opt ": no such option"
+    return 0
+  }
+  cond = opts[found, "condition"]
+  command = opts[found, "func"]
+  format = opts[found, "format"]
+  if (!condition_ok(cond)) {
+    print "error"
+    print opt ": does not meet '" cond "'"
+    return 0
+  }
+  if (command == "") {
+    print "error"
+    print opt ": 'func' label is required"
+    return 0
+  }
+  if (format != "" && index(format, "%") == 0) {
+    print "error"
+    print opt ": 'format' label needs to include '%' (selected line)"
+    return 0
+  }
+  print "run"
+  print command
+  print format
+  return 0
+}
+
+function help(shell,    opts, n, i, flags, desc, nflags, listed) {
+  print "Usage: cd [OPTIONS] [dir]"
+  print ""
+  print "OPTIONS:"
+  n = read_options(3, opts)
+  listed = 0
+  # -h and --help first, then the options of the builtin cd, then the rest
+  for (i = 1; i <= n; i++) {
+    if (same(opts[i, "short"], "-h") && condition_ok(opts[i, "condition"])) {
+      listed += help_line(opts[i, "short"], opts[i, "long"], opts[i, "desc"])
+    }
+  }
+  nflags = builtin_flags(shell, flags, desc)
+  for (i = 1; i <= nflags; i++) {
+    listed += help_line(flags[i], "", desc[i])
+  }
+  for (i = 1; i <= n; i++) {
+    if (!same(opts[i, "short"], "-h") && condition_ok(opts[i, "condition"])) {
+      listed += help_line(opts[i, "short"], opts[i, "long"], opts[i, "desc"])
+    }
+  }
+  if (listed == 0) {
+    print "  No available options now"
+  }
+  print ""
+  printf "Version: %s\n", ENVIRON["_ENHANCD_VERSION"]
+  return 0
+}
+
+function help_line(short, long, desc) {
+  if (short == "") {
+    printf "  %s  %-15s %s\n", "  ", long, desc
+  } else if (long == "") {
+    printf "  %s  %-15s %s\n", short, "", desc
+  } else {
+    printf "  %s, %-15s %s\n", short, long, desc
+  }
+  return 1
 }
 
 # walk_dirs stores in dirs the sub dirs of pwd and of its parent (that is,

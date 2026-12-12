@@ -20,9 +20,9 @@ function enhancd
 
     while [ $i -le (count $argv) ]
         switch $argv[$i]
-            case "--help"
-                _enhancd_ltsv_open \
-                  | _enhancd_command_awk -f "$ENHANCD_ROOT/lib/help.awk"
+            case -h --help
+                _enhancd_option_help
+                return $status
 
             case "$ENHANCD_ARG_HYPHEN"
                 # If a hyphen is passed as the argument,
@@ -59,39 +59,25 @@ function enhancd
                 set -a args (_enhancd_history_select)
                 set code $status
 
-            case '-*' '--*'
-                if _enhancd_helper_is_default_flag "$argv[1]"
-                    set -a opts "$argv[1]"
-                else
-                    set -l opt "$argv[1]"
-                    set -l func cond format
-                    set cond (_enhancd_ltsv_get "$opt" "condition")
-                    set func (_enhancd_ltsv_get "$opt" "func")
-                    set format (_enhancd_ltsv_get "$opt" "format")
-                    if not _enhancd_command_run "$cond"
-                        echo "$opt: defined but require '$cond'" >&2
+            case '-*'
+                set -l out (_enhancd_option_get $argv[$i])
+                or return 1
+                switch "$out[1]"
+                    case flag
+                        set -a opts $argv[$i]
+                    case run
+                        set -l command $out[2]
+                        set -l format $out[3]
+                        set -l selected (_enhancd_command_run "$command" | _enhancd_filter_interactive)
+                        set code $status
+                        if test -n "$format"; and test -n "$selected"
+                            set selected (_enhancd_option_format "$format" "$selected")
+                        end
+                        set -a args $selected
+                        break
+                    case '*'
+                        printf '%s\n' $out[2] >&2
                         return 1
-                    end
-                    if test -z $func
-                        echo "$opt: 'func' label is required" >&2
-                        return 1
-                    end
-                    if test -n $format; and not string match --quiet '*%*' $format
-                        echo "$opt: 'format' label needs to include '%' (selected line)" >&2
-                        return 1
-                    end
-                    _enhancd_command_run "$func" "$arg" | _enhancd_filter_interactive
-                    set -l selected
-                    if test -z $format
-                        set selected (_enhancd_command_run "$func" | _enhancd_filter_interactive)
-                    else
-                        # format is maybe including $HOME etc. need magic line of 'eval printf' to expand that.
-                        set selected (_enhancd_command_run "$func" | _enhancd_filter_interactive | xargs -I% echo (eval printf "%s" "$format"))
-                    end
-                    set code $status
-                    set -a args $selected
-                    break
-
                 end
 
             case '*'
