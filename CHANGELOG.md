@@ -1,5 +1,19 @@
 # Changelog
 
+## [v2.5.2](https://github.com/babarot/enhancd/compare/v2.5.1...v2.5.2) - 2026-12-12
+
+### Bug fixes
+- Do not quote multiple lines to deal as single line by @babarot in https://github.com/babarot/enhancd/pull/210
+- Fix fish cd failing on a single candidate by @babarot in https://github.com/babarot/enhancd/pull/246
+### Improvements
+- Add behavior tests for bash, zsh and fish by @babarot in https://github.com/babarot/enhancd/pull/245
+### Others
+- Update README.md to fix typo in FZF_CTRL_T_COMMAND by @timfee in https://github.com/babarot/enhancd/pull/213
+- Single results are still showing the filter #207 by @augustocdias in https://github.com/babarot/enhancd/pull/221
+- Use CDPATH if set by @jbro in https://github.com/babarot/enhancd/pull/219
+- fix: parent directory containing spaces (#222) by @iamKunal in https://github.com/babarot/enhancd/pull/229
+- doc: Add install instructions for zi by @papanito in https://github.com/babarot/enhancd/pull/223
+
 ## [v2.5.1](https://github.com/babarot/enhancd/compare/v2.5.0...v2.5.1) - 2023-04-11
 ### Bug fixes
 - fix fish errors by @peeviddy in https://github.com/babarot/enhancd/pull/204
