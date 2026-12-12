@@ -128,3 +128,15 @@ load test_helper
   [[ $(candidates | head -n 2) == "$(printf '%s\n' "${HOME}/top" "${HOME}")" ]] ||
     _fail "parents are not full paths" "$(candidates)"
 }
+
+@test "a missing dir in the log does not break cd under pipefail" {
+  only_on bash zsh
+  make_dirs a b
+  seed_log "${HOME}/gone" "${HOME}/b" "${HOME}/a"
+  START_DIR="${HOME}/a"
+  export ENHANCD_TEST_PICK=2
+  CD_CMD='set -o pipefail; cd'
+  run_cd
+  assert_status 0
+  assert_pwd "${HOME}/b"
+}

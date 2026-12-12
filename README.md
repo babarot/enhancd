@@ -563,7 +563,7 @@ Default is empty. You can run any commands after changing directory with enhancd
 <details>
 <summary><strong><code>ENHANCD_USE_ABBREV</code></strong></summary>
 
-Set this to `true` to abbreviate the home directory prefix to `~` in the directories from the log (`cd` with no argument, `cd <name>` and `cd -`). Other lists, such as `cd ..`, show full paths.
+Set this to `true` to abbreviate the home directory prefix to `~` in the directories from the log (`cd` with no argument, `cd <name>` and `cd -`). Other lists are left as they are: `cd ..` shows full paths, and `cd .` relative ones.
 Using the example shown previously, all entries when searching will be shown as follows:
 
 <table>
@@ -673,10 +673,16 @@ Colon-separated glob patterns, written as for `ENHANCD_IGNORE`, of directories t
 By default, a directory that no longer exists is not offered but stays in the log, since it may be on a volume that is only unmounted for now. Short-lived directories, such as git worktrees, can be forgotten instead:
 
 ```bash
+# bash, zsh
 export ENHANCD_FORGET="*/.claude/worktrees/*:*/.worktrees/*"
 ```
 
-A directory is forgotten at the next `cd` after a list in which it was found missing.
+```fish
+# fish: quote the patterns, or fish expands them
+set -gx ENHANCD_FORGET '*/.claude/worktrees/*' '*/.worktrees/*'
+```
+
+A directory is forgotten when `cd` lists the directories from the log (`cd` with no argument, `cd <name>` or `cd -`), finds it missing, and then goes to the directory picked. Nothing is forgotten when the filter is cancelled.
 
 </details>
 

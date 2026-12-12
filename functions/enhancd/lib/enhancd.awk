@@ -71,7 +71,7 @@ function update(logfile, tmp, pwd,    home, limit, n, lines, line, i, first, wal
   compile_patterns(ENVIRON["ENHANCD_IGNORE"], ignore)
 
   # Dirs to forget, from narrow
-  while ((getline line < "-") > 0) {
+  while ((getline line < "/dev/stdin") > 0) {
     if (line != "") {
       forget[line] = 1
     }
@@ -181,11 +181,11 @@ function narrow(kind, pwd, query,    home, line, n, checked, found, nfound, dirs
   home = ENVIRON["HOME"]
 
   n = 0
-  while ((getline line < "-") > 0 && line != "") {
+  while ((getline line < "/dev/stdin") > 0 && line != "") {
     checked[++n] = line
   }
   nfound = 0
-  while ((getline line < "-") > 0) {
+  while ((getline line < "/dev/stdin") > 0) {
     if (line != "") {
       found[line] = 1
       nfound++
@@ -309,8 +309,32 @@ function similar(a, b,    la, lb, max, d) {
   if (la - lb > max || lb - la > max) {
     return 0
   }
+  # The distance is at least the number of characters of the longer one
+  # that the other does not have: a cheap check that rules out most
+  if (bag_distance(a, b, la, lb) > max) {
+    return 0
+  }
   d = distance(a, b, la, lb, max)
   return (1 - d / (la + lb)) * 100 >= 70
+}
+
+# bag_distance returns how many characters of the longer of a and b are
+# not matched by a character of the other, ignoring their order. It is
+# never more than the Levenshtein distance.
+function bag_distance(a, b, la, lb,    count, i, c, common) {
+  split("", count)
+  for (i = 1; i <= la; i++) {
+    count[substr(a, i, 1)]++
+  }
+  common = 0
+  for (i = 1; i <= lb; i++) {
+    c = substr(b, i, 1)
+    if (count[c] > 0) {
+      count[c]--
+      common++
+    }
+  }
+  return (la > lb ? la : lb) - common
 }
 
 # distance returns the Levenshtein distance between a and b, or max + 1

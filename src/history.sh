@@ -10,8 +10,10 @@ __enhancd::history::pick()
   out="$(
     {
       printf '%s\n\n' "${list}"
+      # find fails when any dir is missing; with pipefail set by the
+      # user, that would fail the whole pipeline
       if [[ -n ${list} ]]; then
-        printf '%s\n' "${list}" | __enhancd::filter::exists
+        printf '%s\n' "${list}" | __enhancd::filter::exists || true
       fi
     } | __enhancd::core narrow "${1}" "${PWD}" "${2:-}"
   )" || return 1
