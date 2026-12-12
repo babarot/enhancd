@@ -88,12 +88,14 @@ load test_helper
 
 @test "two arguments go to the builtin cd as they are" {
   only_on zsh
-  make_dirs x/a y/a
-  seed_log "${HOME}/x/a"
-  START_DIR="${HOME}/x/a"
-  run_cd x y
+  # zsh replaces the first match in the whole path, temp dir included, so
+  # the names have a character that a random temp dir name does not have
+  make_dirs old-dir/a new-dir/a
+  seed_log "${HOME}/old-dir/a"
+  START_DIR="${HOME}/old-dir/a"
+  run_cd old-dir new-dir
   assert_status 0
-  assert_pwd "${HOME}/y/a"
+  assert_pwd "${HOME}/new-dir/a"
   assert_filter_not_called
 }
 
