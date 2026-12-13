@@ -1,0 +1,34 @@
+# Tasks for developing enhancd: mise tasks lists them, mise run <task> runs
+# one. The tests need bats and the shells they run on; the demos need Docker.
+
+[tasks.test]
+description = "Run the behavior tests on bash, zsh and fish: mise run test [SHELL ...]"
+# RUN_KNOWN_BUGS=1 and TEST_AWK pass through to bats; see test/README.md
+run = '''
+#!/usr/bin/env bash
+[ $# -gt 0 ] || set -- bash zsh fish
+code=0
+for shell in "$@"; do
+  echo "==> ${shell}"
+  TEST_SHELL="${shell}" bats test || code=1
+done
+exit "${code}"
+'''
+
+[tasks.demo]
+description = "Record the demo GIFs of the README with VHS in Docker into docs/demo: mise run demo [TAPE ...]"
+file = "docs/tapes/vhs.sh"
+
+[tasks.logo]
+description = "Build the animated logo of the README into docs/logo/enhancd.svg (needs uv)"
+# The font is fetched at a fixed version, not kept in the repository
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+tmp="$(mktemp -d)"
+trap 'rm -rf "${tmp}"' EXIT
+curl -fsSL -o "${tmp}/fira.zip" \
+  https://github.com/tonsky/FiraCode/releases/download/6.2/Fira_Code_v6.2.zip
+unzip -q -d "${tmp}" "${tmp}/fira.zip" ttf/FiraCode-SemiBold.ttf
+uv run --quiet --no-project --with fonttools==4.63.0 python docs/logo/build.py "${tmp}/ttf/FiraCode-SemiBold.ttf" docs/logo/enhancd.svg
+'''

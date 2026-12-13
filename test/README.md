@@ -8,11 +8,12 @@ functions, so they keep working when the implementation is replaced.
 
 ## Running
 
-Requires [bats](https://github.com/bats-core/bats-core) 1.7 or later.
+Requires [bats](https://github.com/bats-core/bats-core) 1.7 or later, and
+[mise](https://mise.jdx.dev) for the task.
 
 ```console
-$ make test                    # bash, zsh and fish
-$ make test SHELLS=zsh
+$ mise run test                # bash, zsh and fish
+$ mise run test zsh
 $ TEST_SHELL=/bin/bash bats test/cd.bats
 $ TEST_AWK=mawk bats test      # without gawk, with mawk as awk
 ```
@@ -37,5 +38,5 @@ shells. When a fix lands, remove that line.
 To see which known bugs still fail:
 
 ```console
-$ RUN_KNOWN_BUGS=1 make test
+$ RUN_KNOWN_BUGS=1 mise run test
 ```
