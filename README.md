@@ -2,9 +2,6 @@
 
 # enhancd
 
-[![](https://img.shields.io/github/tag/babarot/enhancd.svg)](https://github.com/babarot/enhancd/tags)
-[![](https://img.shields.io/github/sponsors/babarot?logo=github&color=lightyellow)](https://github.com/sponsors/babarot)
-
 A `cd` command that lets you pick where to go from the directories you have visited, with your interactive filter (fzf and the like).
 
 <picture>
