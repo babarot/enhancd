@@ -1,5 +1,39 @@
 # Changelog
 
+## [v3.0.0](https://github.com/babarot/enhancd/compare/v2.5.2...v3.0.0) - 2026-12-13
+
+### Upgrading from v2
+
+v3 does the work of `cd` with one awk program for bash, zsh and fish, so the three shells now behave the same. Some of that behavior changed:
+
+- The log is capped by `ENHANCD_LOG_LIMIT` (default 1000). The first time a longer log is cut, the original is kept as `enhancd.log.bak` in `ENHANCD_DIR`.
+- The first visit to a directory records its parent, its siblings and its sub directories, not every directory up to `/`.
+- `$ENHANCD_DIR/sources/*.sh` is no longer loaded, and the `ENHANCD_COMPLETION_*` settings are gone. Use custom options in `config.ltsv` or `ENHANCD_HOOK_AFTER_CD` instead.
+- The bundled `config.ltsv` is one file, `functions/enhancd/config.ltsv`. Your own `config.ltsv` is read as before; an option defined in more than one file takes the one loaded last.
+- `cd` with two or more arguments goes to the builtin `cd` as it is, so `cd old new` works on zsh.
+- `cd -` with no previous directory fails with `cd: OLDPWD not set` instead of going to `HOME`.
+- With `ENHANCD_ARG_HOME` set, `cd` with no argument goes to `HOME`.
+- On zsh, enhancd can be loaded before or after `compinit`.
+
+New settings: `ENHANCD_IGNORE` keeps directories out of the log, and `ENHANCD_FORGET` removes them once they are gone. See the [README](https://github.com/babarot/enhancd#configuration).
+
+Thanks to @grigorii-horos for #212, taken in #257.
+
+### Bug fixes
+- Compare paths byte for byte in the awk core by @babarot in https://github.com/babarot/enhancd/pull/250
+- Read config.ltsv options with the awk core in all shells by @babarot in https://github.com/babarot/enhancd/pull/251
+- Interpret the arguments of cd with the awk core in all shells by @babarot in https://github.com/babarot/enhancd/pull/252
+- Fix the flaky test of cd with two arguments on zsh by @babarot in https://github.com/babarot/enhancd/pull/253
+- Fix cd . with fdfind and the zsh completion before compinit by @babarot in https://github.com/babarot/enhancd/pull/256
+### Improvements
+- Update the log with one awk program in all shells by @babarot in https://github.com/babarot/enhancd/pull/247
+- List the candidates from the log with the awk core by @babarot in https://github.com/babarot/enhancd/pull/249
+- Honor ZERO when zsh loads init.sh by @babarot in https://github.com/babarot/enhancd/pull/257
+### Refactorings
+- Remove unused code and bring the README in line with it by @babarot in https://github.com/babarot/enhancd/pull/254
+### Others
+- Rewrite the README and record its GIFs with VHS by @babarot in https://github.com/babarot/enhancd/pull/255
+
 ## [v2.5.2](https://github.com/babarot/enhancd/compare/v2.5.1...v2.5.2) - 2026-12-12
 
 ### Bug fixes
