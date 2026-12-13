@@ -3,7 +3,7 @@
 function _enhancd_complete
     set -g _enhancd_picked "$HOME"
     if test "$ENHANCD_ENABLE_HOME" != false
-        _enhancd_history_pick home "" (_enhancd_core list "$ENHANCD_DIR/enhancd.log" </dev/null)
+        _enhancd_history_pick home ""
     end
     set -l selected (_enhancd_history_select)
     if test -n "$selected"

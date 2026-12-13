@@ -28,7 +28,6 @@ function enhancd
     end
     set -l out (
         _enhancd_core args fish "$PWD" "$dirprev[-1]" \
-            "$ENHANCD_DIR/enhancd.log" \
             "$ENHANCD_ROOT/config.ltsv" \
             "$ENHANCD_DIR/config.ltsv" \
             "$HOME/.config/enhancd/config.ltsv" \
@@ -51,7 +50,7 @@ function enhancd
         case cd
             set dirs $body
         case pick
-            _enhancd_history_pick $body
+            _enhancd_history_pick $body[1] "$body[2]"
             set dirs (_enhancd_history_select)
             or return 1
         case pick-raw

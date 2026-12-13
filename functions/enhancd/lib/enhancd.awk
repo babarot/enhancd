@@ -12,9 +12,11 @@
 #     Print the dirs of the log to check for existence: newest first, each
 #     once, without those matching ENHANCD_IGNORE.
 #
-#   narrow <kind> <pwd> [query]
-#     Read on stdin the output of list, an empty line, then the dirs of it
-#     that exist. Print the candidates for the filter. kind is one of:
+#   narrow <kind> <pwd> <log> [query]
+#     Read on stdin the dirs of list <log> that exist (the caller checks
+#     them), and print the candidates for the filter. The list itself is
+#     read here again from the log, so it never has to pass through the
+#     shell, which is slow to hold a long one. kind is one of:
 #       history  dirs matching query (all when it is empty)
 #       home     HOME, then the dirs
 #       mru      the dirs without HOME, at most ENHANCD_HYPHEN_NUM
@@ -27,7 +29,7 @@
 #   parents <pwd>
 #     Print the parent dirs of pwd, nearest first, ending with /.
 #
-#   args <shell> <pwd> <oldpwd> <log> <config> <config> <config> [<arg> <dir>]...
+#   args <shell> <pwd> <oldpwd> <config> <config> <config> [<arg> <dir>]...
 #     Tell what cd does with its arguments, in shell (bash, zsh or fish).
 #     Each argument comes with the dir it names, as found by the shell
 #     (itself, or through CDPATH), or an empty string when it names none.
@@ -36,7 +38,7 @@
 #     action, then the flags for the builtin cd on one line (separated by
 #     spaces), then what the action needs:
 #       cd       the dirs to give the builtin cd, one per line
-#       pick     the kind and the query for narrow, then the output of list
+#       pick     the kind and the query for narrow
 #       pick-raw the candidates for the filter, as they are
 #       current  nothing; the candidates are the dirs under the current dir
 #       run      the func and the format of a custom option
@@ -60,13 +62,13 @@ BEGIN {
     exit list(ARGV[2])
   }
   if (mode == "narrow") {
-    exit narrow(ARGV[2], ARGV[3], ARGV[4])
+    exit narrow(ARGV[2], ARGV[3], ARGV[4], ARGV[5])
   }
   if (mode == "parents") {
     exit parents(ARGV[2])
   }
   if (mode == "args") {
-    exit args(ARGV[2], ARGV[3], ARGV[4], ARGV[5])
+    exit args(ARGV[2], ARGV[3], ARGV[4])
   }
   if (mode == "update") {
     exit update(ARGV[2], ARGV[3], ARGV[4])
@@ -180,13 +182,23 @@ function update(logfile, tmp, pwd,    home, limit, n, lines, line, i, first, wal
 
 # list prints the log newest first, each dir once, without the dirs
 # matching ENHANCD_IGNORE.
-function list(logfile,    n, lines, line, i, seen, ignore) {
+function list(logfile,    dirs, n, i) {
+  n = log_dirs(logfile, dirs)
+  for (i = 1; i <= n; i++) {
+    print dirs[i]
+  }
+  return 0
+}
+
+# log_dirs stores in dirs what list prints, and returns how many.
+function log_dirs(logfile, dirs,    n, lines, line, i, seen, ignore, d) {
   compile_patterns(ENVIRON["ENHANCD_IGNORE"], ignore)
   n = 0
   while ((getline line < logfile) > 0) {
     lines[++n] = line
   }
   close(logfile)
+  d = 0
   for (i = n; i >= 1; i--) {
     line = lines[i]
     if (line == "" || (line in seen)) {
@@ -194,25 +206,22 @@ function list(logfile,    n, lines, line, i, seen, ignore) {
     }
     seen[line] = 1
     if (!match_any(line, ignore)) {
-      print line
+      dirs[++d] = line
     }
   }
-  return 0
+  return d
 }
 
-# narrow reads what list printed and which of it exists, and prints the
-# candidates; see the comment at the top.
-function narrow(kind, pwd, query,    home, line, n, checked, found, nfound, dirs, d, i, out, o, seen, limit, forget, nf) {
+# narrow reads which dirs of list exist, and prints the candidates; see the
+# comment at the top.
+function narrow(kind, pwd, logfile, query,    home, line, n, checked, found, nfound, dirs, d, i, out, o, seen, limit, forget, nf) {
   if (kind != "history" && kind != "home" && kind != "mru") {
     print "enhancd: narrow: unknown kind: " kind > "/dev/stderr"
     return 2
   }
   home = ENVIRON["HOME"]
 
-  n = 0
-  while ((getline line < "/dev/stdin") > 0 && line != "") {
-    checked[++n] = line
-  }
+  n = log_dirs(logfile, checked)
   nfound = 0
   while ((getline line < "/dev/stdin") > 0) {
     if (line != "") {
@@ -569,13 +578,13 @@ function help_line(short, long, desc) {
 }
 
 # args tells what cd does with its arguments; see the comment at the top.
-# The config.ltsv files are ARGV[6] to ARGV[8], and the arguments, each
-# followed by the dir it names, start at ARGV[9].
-function args(shell, pwd, oldpwd, logfile,    flags, i, a, n, plain, dir, res, rest) {
+# The config.ltsv files are ARGV[5] to ARGV[7], and the arguments, each
+# followed by the dir it names, start at ARGV[8].
+function args(shell, pwd, oldpwd,    flags, i, a, n, plain, dir, res, rest) {
   flags = ""
   n = 0
   rest = 0
-  for (i = 9; i < ARGC; i += 2) {
+  for (i = 8; i < ARGC; i += 2) {
     a = ARGV[i]
     if (rest) {
       plain[++n] = a
@@ -585,11 +594,11 @@ function args(shell, pwd, oldpwd, logfile,    flags, i, a, n, plain, dir, res, r
     if (same(a, "-h") || same(a, "--help")) {
       print "print"
       print ""
-      return help(shell, 6, 8)
+      return help(shell, 5, 7)
     }
     if (is_arg("HYPHEN", a)) {
       if (enabled("HYPHEN")) {
-        return act_pick(flags, "mru", "", logfile)
+        return act_pick(flags, "mru", "")
       }
       return act_back(flags, oldpwd)
     }
@@ -619,7 +628,7 @@ function args(shell, pwd, oldpwd, logfile,    flags, i, a, n, plain, dir, res, r
       return act_cd(flags, ".")
     }
     if (is_arg("HOME", a)) {
-      return act_home(flags, logfile)
+      return act_home(flags)
     }
     if (same(a, "--")) {
       flags = add_flag(flags, a)
@@ -627,7 +636,7 @@ function args(shell, pwd, oldpwd, logfile,    flags, i, a, n, plain, dir, res, r
       continue
     }
     if (substr(a, 1, 1) == "-") {
-      lookup(shell, a, 6, 8, res)
+      lookup(shell, a, 5, 7, res)
       if (res["action"] == "flag") {
         flags = add_flag(flags, a)
         continue
@@ -653,13 +662,13 @@ function args(shell, pwd, oldpwd, logfile,    flags, i, a, n, plain, dir, res, r
     return act_cd(flags, ENVIRON["HOME"])
   }
   if (n == 0) {
-    return act_home(flags, logfile)
+    return act_home(flags)
   }
   if (n == 1 && dir[1] != "") {
     return act_cd(flags, dir[1])
   }
   if (n == 1) {
-    return act_pick(flags, "history", plain[1], logfile)
+    return act_pick(flags, "history", plain[1])
   }
   # More than one: as the builtin cd takes them (zsh replaces a part of
   # the current dir, bash refuses)
@@ -704,19 +713,19 @@ function act_back(flags, oldpwd) {
   return act_cd(flags, oldpwd)
 }
 
-function act_home(flags, logfile) {
+function act_home(flags) {
   if (enabled("HOME")) {
-    return act_pick(flags, "home", "", logfile)
+    return act_pick(flags, "home", "")
   }
   return act_cd(flags, ENVIRON["HOME"])
 }
 
-function act_pick(flags, kind, query, logfile) {
+function act_pick(flags, kind, query) {
   print "pick"
   print flags
   print kind
   print query
-  return list(logfile)
+  return 0
 }
 
 # walk_dirs stores in dirs the sub dirs of pwd and of its parent (that is,

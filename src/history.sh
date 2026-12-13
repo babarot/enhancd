@@ -1,21 +1,18 @@
-# __enhancd::history::pick <kind> <query> <list> sets the candidates
-# from list (the output of list in enhancd.awk) in _ENHANCD_PICKED, and the
-# missing dirs to forget after cd in _ENHANCD_FORGET. kind is history, home
-# or mru (see enhancd.awk).
+# __enhancd::history::pick <kind> <query> sets the candidates from the log
+# in _ENHANCD_PICKED, and the missing dirs to forget after cd in
+# _ENHANCD_FORGET. kind is history, home or mru (see enhancd.awk).
 __enhancd::history::pick()
 {
-  local list="${3}" out
+  local out log="${ENHANCD_DIR}/enhancd.log"
   _ENHANCD_PICKED=""
 
+  # The list of the log goes through pipes only: held in a variable of
+  # this shell, a long one is slow to pass around. find fails when any dir
+  # is missing; with pipefail set by the user, that would fail it all.
   out="$(
     {
-      printf '%s\n\n' "${list}"
-      # find fails when any dir is missing; with pipefail set by the
-      # user, that would fail the whole pipeline
-      if [[ -n ${list} ]]; then
-        printf '%s\n' "${list}" | __enhancd::filter::exists || true
-      fi
-    } | __enhancd::core narrow "${1}" "${PWD}" "${2}"
+      __enhancd::core list "${log}" </dev/null | __enhancd::filter::exists || true
+    } | __enhancd::core narrow "${1}" "${PWD}" "${log}" "${2}"
   )" || return 1
 
   # The candidates, then an empty line and the dirs to forget, if any

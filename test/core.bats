@@ -14,25 +14,23 @@ CORE_ENV=()
 
 @test "narrow forgets nothing when no dir was found at all" {
   CORE_ENV=("ENHANCD_FORGET=/wt/*")
-  run core narrow history /nowhere <<<$'/wt/a\n/wt/b\n'
+  printf '%s\n' /wt/b /wt/a >"${BATS_TEST_TMPDIR}/log"
+  run core narrow history /nowhere "${BATS_TEST_TMPDIR}/log" </dev/null
   [[ ${status} -eq 0 ]]
   [[ -z ${output} ]] || _fail "unexpected output" "${output}"
 }
 
 @test "narrow forgets the checked dirs that were not found" {
   CORE_ENV=("ENHANCD_FORGET=/wt/*")
-  run core narrow history /nowhere <<<$'/wt/a\n/x/b\n/wt/c\n/x/d\n\n/x/d\n'
+  printf '%s\n' /x/d /wt/c /x/b /wt/a >"${BATS_TEST_TMPDIR}/log"
+  run core narrow history /nowhere "${BATS_TEST_TMPDIR}/log" <<<$'/x/d\n'
   [[ ${output} == $'/x/d\n\n/wt/a\n/wt/c' ]] || _fail "unexpected output" "${output}"
 }
 
 @test "narrow mru drops HOME and the current dir and keeps the order" {
   CORE_ENV=("ENHANCD_HYPHEN_NUM=2")
-  run core narrow mru /c <<<"/c
-${HOME}
-/b
-/a
-
-/c
+  printf '%s\n' /a /b "${HOME}" /c >"${BATS_TEST_TMPDIR}/log"
+  run core narrow mru /c "${BATS_TEST_TMPDIR}/log" <<<"/c
 ${HOME}
 /b
 /a"
@@ -60,7 +58,8 @@ utf8_locale() {
 
 @test "narrow drops only the current dir, also among non-ASCII names" {
   CORE_ENV=("LC_ALL=$(utf8_locale)")
-  run core narrow history /x/日本 <<<$'/x/日本\n/x/語\n/x/a\n\n/x/日本\n/x/語\n/x/a\n'
+  printf '%s\n' /x/a /x/語 /x/日本 >"${BATS_TEST_TMPDIR}/log"
+  run core narrow history /x/日本 "${BATS_TEST_TMPDIR}/log" <<<$'/x/日本\n/x/語\n/x/a\n'
   [[ ${output} == $'/x/語\n/x/a' ]] || _fail "unexpected output" "${output}"
 }
 
