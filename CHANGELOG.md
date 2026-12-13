@@ -1,5 +1,22 @@
 # Changelog
 
+## [v3.0.0](https://github.com/babarot/enhancd/compare/v2.5.2...v3.0.0) - 2026-12-13
+
+### Bug fixes
+- Compare paths byte for byte in the awk core by @babarot in https://github.com/babarot/enhancd/pull/250
+- Read config.ltsv options with the awk core in all shells by @babarot in https://github.com/babarot/enhancd/pull/251
+- Interpret the arguments of cd with the awk core in all shells by @babarot in https://github.com/babarot/enhancd/pull/252
+- Fix the flaky test of cd with two arguments on zsh by @babarot in https://github.com/babarot/enhancd/pull/253
+- Fix cd . with fdfind and the zsh completion before compinit by @babarot in https://github.com/babarot/enhancd/pull/256
+### Improvements
+- Update the log with one awk program in all shells by @babarot in https://github.com/babarot/enhancd/pull/247
+- List the candidates from the log with the awk core by @babarot in https://github.com/babarot/enhancd/pull/249
+- Honor ZERO when zsh loads init.sh by @babarot in https://github.com/babarot/enhancd/pull/257
+### Refactorings
+- Remove unused code and bring the README in line with it by @babarot in https://github.com/babarot/enhancd/pull/254
+### Others
+- Rewrite the README and record its GIFs with VHS by @babarot in https://github.com/babarot/enhancd/pull/255
+
 ## [v2.5.2](https://github.com/babarot/enhancd/compare/v2.5.1...v2.5.2) - 2026-12-12
 
 ### Bug fixes
