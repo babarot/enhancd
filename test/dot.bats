@@ -86,6 +86,47 @@ parents_of() {
   assert_pwd "${HOME}/proj/x"
 }
 
+@test "cd . lists sub dirs with fdfind when fd is not installed" {
+  make_dirs proj/x proj/y
+  seed_log "${HOME}/proj"
+  printf '#!/bin/sh\nprintf "%%s\\n" y/ x/\n' >"${TEST_PATH}/fdfind"
+  chmod +x "${TEST_PATH}/fdfind"
+  START_DIR="${HOME}/proj"
+  export ENHANCD_TEST_PICK=2
+  run_cd .
+  assert_candidates y/ x/
+  assert_pwd "${HOME}/proj/x"
+}
+
+@test "cd . lists sub dirs with fdfind when fd is an alias of it" {
+  make_dirs proj/x proj/y
+  seed_log "${HOME}/proj"
+  printf '#!/bin/sh\nprintf "%%s\\n" y/ x/\n' >"${TEST_PATH}/fdfind"
+  chmod +x "${TEST_PATH}/fdfind"
+  START_DIR="${HOME}/proj"
+  CD_CMD="alias fd=fdfind; cd"
+  export ENHANCD_TEST_PICK=2
+  run_cd .
+  assert_status 0
+  assert_stderr_empty
+  assert_candidates y/ x/
+  assert_pwd "${HOME}/proj/x"
+}
+
+@test "cd . lists sub dirs with fd when fd is also an alias with options" {
+  make_dirs proj/x proj/y
+  seed_log "${HOME}/proj"
+  printf '#!/bin/sh\nprintf "%%s\\n" y/ x/\n' >"${TEST_PATH}/fd"
+  chmod +x "${TEST_PATH}/fd"
+  START_DIR="${HOME}/proj"
+  CD_CMD="alias fd='fd --color=never'; cd"
+  export ENHANCD_TEST_PICK=2
+  run_cd .
+  assert_status 0
+  assert_candidates y/ x/
+  assert_pwd "${HOME}/proj/x"
+}
+
 @test "ENHANCD_ENABLE_SINGLE_DOT=false makes cd . stay" {
   make_dirs proj/src proj/docs
   seed_log "${HOME}/proj"
