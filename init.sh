@@ -25,7 +25,23 @@ if [[ -n ${BASH_VERSION} ]]; then
 elif [[ -n ${ZSH_VERSION} ]]; then
   # ZSH
   ENHANCD_ROOT="${${(%):-%x}:A:h}"
-  compdef _cd __enhancd::cd
+  # Complete __enhancd::cd, which cd is an alias of, as cd. compdef exists
+  # only after compinit, and many users run compinit after loading plugins:
+  # then wait for the first prompt, when .zshrc has finished.
+  if (( ${+functions[compdef]} )); then
+    compdef _cd __enhancd::cd
+  else
+    __enhancd::compdef()
+    {
+      add-zsh-hook -d precmd __enhancd::compdef
+      unfunction __enhancd::compdef
+      if (( ${+functions[compdef]} )); then
+        compdef _cd __enhancd::cd
+      fi
+    }
+    autoload -Uz add-zsh-hook
+    add-zsh-hook precmd __enhancd::compdef
+  fi
 fi
 
 export _ENHANCD_VERSION="$(command cat "${ENHANCD_ROOT}/VERSION" 2>/dev/null)"

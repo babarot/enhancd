@@ -28,7 +28,6 @@ load test_helper
 }
 
 @test "the first visit to a dir prints no error" {
-  known_bug zsh "compdef is called before compinit (#205)"
   make_dirs top/here x
   seed_log "${HOME}/x"
   run_cd top/here

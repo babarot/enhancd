@@ -45,11 +45,9 @@ $ git clone https://github.com/babarot/enhancd ~/.enhancd-plugin
 source ~/.enhancd-plugin/init.sh
 ```
 
-On zsh, load it after `compinit`.
-
 ### zsh plugin managers
 
-Any plugin manager works, as long as it loads `enhancd.plugin.zsh` (or `init.sh`) after `compinit`.
+Any plugin manager that loads `enhancd.plugin.zsh` (or `init.sh`) works, before or after `compinit`.
 
 [oh-my-zsh](https://github.com/ohmyzsh/ohmyzsh):
 
@@ -82,7 +80,7 @@ babarot/enhancd
 [zplug](https://github.com/zplug/zplug):
 
 ```zsh
-zplug "babarot/enhancd", use:init.sh, defer:2
+zplug "babarot/enhancd", use:init.sh
 ```
 
 ### fish

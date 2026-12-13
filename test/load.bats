@@ -10,12 +10,30 @@ load test_helper
 }
 
 @test "loading prints nothing" {
-  known_bug zsh "compdef is called before compinit (#205)"
   make_dirs a
   seed_log "${HOME}/a"
   run_cd a
   assert_status 0
   assert_stderr_empty
+}
+
+@test "zsh completes cd as cd when compinit runs before loading" {
+  only_on zsh
+  CD_CMD='autoload -Uz compinit && compinit -u -D && source "$REPO_ROOT/init.sh" && print -r -- "${_comps[__enhancd::cd]}" >"$ENHANCD_TEST_STATE/comp"; true'
+  run_cd
+  assert_status 0
+  assert_stderr_empty
+  [[ $(cat "${STATE}/comp") == _cd ]] || _fail "no completion for cd" "$(cat "${STATE}/comp")"
+}
+
+@test "zsh completes cd as cd when compinit runs after loading" {
+  only_on zsh
+  # what a prompt does after .zshrc: run the precmd hooks
+  CD_CMD='autoload -Uz compinit && compinit -u -D && for f in $precmd_functions; do $f; done && print -r -- "${_comps[__enhancd::cd]}" >"$ENHANCD_TEST_STATE/comp"; true'
+  run_cd
+  assert_status 0
+  assert_stderr_empty
+  [[ $(cat "${STATE}/comp") == _cd ]] || _fail "no completion for cd" "$(cat "${STATE}/comp")"
 }
 
 @test "cd acts as the builtin cd while the log is empty" {
