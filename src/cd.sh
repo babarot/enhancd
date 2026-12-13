@@ -37,7 +37,6 @@ __enhancd::cd()
   done
   out="$(
     __enhancd::core args "${shell}" "${PWD}" "${OLDPWD-}" \
-      "${ENHANCD_DIR}/enhancd.log" \
       "${ENHANCD_ROOT}/functions/enhancd/config.ltsv" \
       "${ENHANCD_DIR}/config.ltsv" \
       "${HOME}/.config/enhancd/config.ltsv" \
@@ -69,7 +68,7 @@ __enhancd::cd()
     pick)
       __enhancd::cd::line "${body}"; kind="${_ENHANCD_LINE}"
       __enhancd::cd::line "${_ENHANCD_REST}"; query="${_ENHANCD_LINE}"
-      __enhancd::history::pick "${kind}" "${query}" "${_ENHANCD_REST}"
+      __enhancd::history::pick "${kind}" "${query}"
       dirs=( "$(__enhancd::history::select)" ) || return 1
       ;;
     pick-raw)
