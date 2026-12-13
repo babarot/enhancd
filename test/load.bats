@@ -36,6 +36,15 @@ load test_helper
   [[ $(cat "${STATE}/comp") == _cd ]] || _fail "no completion for cd" "$(cat "${STATE}/comp")"
 }
 
+@test "zsh finds its files through ZERO when a plugin manager loads a copy" {
+  only_on zsh
+  CD_CMD='print -r -- "$(<$REPO_ROOT/init.sh)" >"$ENHANCD_TEST_STATE/copy.zsh" && ZERO="$REPO_ROOT/init.sh" && source "$ENHANCD_TEST_STATE/copy.zsh" && print -r -- "$ENHANCD_ROOT" >"$ENHANCD_TEST_STATE/root"; true'
+  run_cd
+  assert_status 0
+  assert_stderr_empty
+  [[ $(cat "${STATE}/root") == "${REPO_ROOT}" ]] || _fail "ENHANCD_ROOT is not the repository" "$(cat "${STATE}/root")"
+}
+
 @test "cd acts as the builtin cd while the log is empty" {
   make_dirs a
   run_cd a

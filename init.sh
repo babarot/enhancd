@@ -24,7 +24,11 @@ if [[ -n ${BASH_VERSION} ]]; then
   ENHANCD_ROOT="$(builtin cd "$(command dirname "${BASH_SOURCE}")" && pwd)"
 elif [[ -n ${ZSH_VERSION} ]]; then
   # ZSH
-  ENHANCD_ROOT="${${(%):-%x}:A:h}"
+  # The Zsh Plugin Standard's $0 handling: a plugin manager that copies
+  # plugins elsewhere passes the original path in ZERO
+  0="${ZERO:-${${0:#$ZSH_ARGZERO}:-${(%):-%N}}}"
+  0="${${(M)0:#/*}:-$PWD/$0}"
+  ENHANCD_ROOT="${0:A:h}"
   # Complete __enhancd::cd, which cd is an alias of, as cd. compdef exists
   # only after compinit, and many users run compinit after loading plugins:
   # then wait for the first prompt, when .zshrc has finished.
