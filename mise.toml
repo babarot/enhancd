@@ -18,3 +18,17 @@ exit "${code}"
 [tasks.demo]
 description = "Record the demo GIFs of the README with VHS in Docker into docs/demo: mise run demo [TAPE ...]"
 file = "docs/tapes/vhs.sh"
+
+[tasks.logo]
+description = "Build the animated logo of the README into docs/logo/enhancd.svg (needs uv)"
+# The font is fetched at a fixed version, not kept in the repository
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+tmp="$(mktemp -d)"
+trap 'rm -rf "${tmp}"' EXIT
+curl -fsSL -o "${tmp}/fira.zip" \
+  https://github.com/tonsky/FiraCode/releases/download/6.2/Fira_Code_v6.2.zip
+unzip -q -d "${tmp}" "${tmp}/fira.zip" ttf/FiraCode-SemiBold.ttf
+uv run --quiet --no-project --with fonttools==4.63.0 python docs/logo/build.py "${tmp}/ttf/FiraCode-SemiBold.ttf" docs/logo/enhancd.svg
+'''

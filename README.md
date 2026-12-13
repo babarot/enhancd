@@ -1,6 +1,6 @@
 <div align="center">
 
-# enhancd
+<img alt="enhancd" src="docs/logo/enhancd.svg" width="420">
 
 A `cd` command that lets you pick where to go from the directories you have visited, with your interactive filter (fzf and the like).
 
@@ -365,6 +365,7 @@ The tasks are run with [mise](https://mise.jdx.dev):
 $ mise run test          # the behavior tests on bash, zsh and fish (needs bats)
 $ mise run test zsh      # on one shell
 $ mise run demo          # record the GIFs of this README into docs/demo (needs Docker)
+$ mise run logo          # build the animated logo into docs/logo (needs uv)
 ```
 
 See [test/README.md](test/README.md) for how the tests work. The GIFs are recorded with [VHS](https://github.com/charmbracelet/vhs) from the tapes in [docs/tapes](docs/tapes). They are not committed, to keep the clone small: they are hosted on gazo.dev ([babarot/r2-image-hosting](https://github.com/babarot/r2-image-hosting)).
