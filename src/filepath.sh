@@ -6,12 +6,13 @@ __enhancd::filepath::get_dirs_in_cwd()
   # with their own options.
   local fd exe
   for fd in fd fdfind; do
+    # The shell may remember a path that has gone since: check it is there
     if [[ -n ${ZSH_VERSION} ]]; then
-      exe="${commands[${fd}]}"
+      exe="$(whence -p "${fd}")"
     else
       exe="$(type -P "${fd}")"
     fi
-    if [[ -n ${exe} ]]; then
+    if [[ -n ${exe} && -x ${exe} ]]; then
       "${exe}" --type d --hidden -E .git
       return ${?}
     fi
