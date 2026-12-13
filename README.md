@@ -8,9 +8,9 @@
 A `cd` command that lets you pick where to go from the directories you have visited, with your interactive filter (fzf and the like).
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/demo.gif">
-  <source media="(prefers-color-scheme: light)" srcset="docs/demo/demo-light.gif">
-  <img alt="cd with no argument lists the visited directories, a few letters narrow them down, and cd .. goes up to any parent" src="docs/demo/demo.gif" width="720">
+  <source media="(prefers-color-scheme: dark)" srcset="https://gazo.dev/assets/7fa761b6-77f6-485a-b855-86389e15204b.gif">
+  <source media="(prefers-color-scheme: light)" srcset="https://gazo.dev/assets/710b472e-cc5b-4685-94c3-33b894854e1e.gif">
+  <img alt="cd with no argument lists the visited directories, a few letters narrow them down, and cd .. goes up to any parent" src="https://gazo.dev/assets/7fa761b6-77f6-485a-b855-86389e15204b.gif" width="720">
 </picture>
 
 </div>
@@ -135,9 +135,9 @@ When only one directory is listed, `cd` goes there without the filter. When you 
 ### No argument
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/home.gif">
-  <source media="(prefers-color-scheme: light)" srcset="docs/demo/home-light.gif">
-  <img alt="cd with no argument lists HOME, then the visited directories" src="docs/demo/home.gif" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="https://gazo.dev/assets/beeed5ce-dcd1-4467-ab57-763b9851a7fc.gif">
+  <source media="(prefers-color-scheme: light)" srcset="https://gazo.dev/assets/9d805ebb-d765-46bb-a950-11d4e4023045.gif">
+  <img alt="cd with no argument lists HOME, then the visited directories" src="https://gazo.dev/assets/beeed5ce-dcd1-4467-ab57-763b9851a7fc.gif" width="600">
 </picture>
 
 `HOME` is always at the top, so pressing Enter goes home as the builtin `cd` does.
@@ -145,9 +145,9 @@ When only one directory is listed, `cd` goes there without the filter. When you 
 ### `<name>`
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/query.gif">
-  <source media="(prefers-color-scheme: light)" srcset="docs/demo/query-light.gif">
-  <img alt="cd dotfles finds dotfiles, and cd docs lists the two docs directories" src="docs/demo/query.gif" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="https://gazo.dev/assets/4b475602-0de6-46c1-8601-f82befbc011a.gif">
+  <source media="(prefers-color-scheme: light)" srcset="https://gazo.dev/assets/ee392bf9-c071-4e48-a07d-8e803e7647ca.gif">
+  <img alt="cd dotfles finds dotfiles, and cd docs lists the two docs directories" src="https://gazo.dev/assets/4b475602-0de6-46c1-8601-f82befbc011a.gif" width="600">
 </picture>
 
 When `<name>` is not a directory, `cd` looks for it in the visited directories. A directory matches when its last part is close to `<name>`, so it may be misspelled a little. When none is close, the directories whose last part starts with `<name>`, read as a regular expression, are listed instead.
@@ -155,9 +155,9 @@ When `<name>` is not a directory, `cd` looks for it in the visited directories. 
 ### `-`
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/hyphen.gif">
-  <source media="(prefers-color-scheme: light)" srcset="docs/demo/hyphen-light.gif">
-  <img alt="cd - lists the directories visited latest" src="docs/demo/hyphen.gif" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="https://gazo.dev/assets/90cb6115-278c-48c3-8ed4-48f0a0fd1ad7.gif">
+  <source media="(prefers-color-scheme: light)" srcset="https://gazo.dev/assets/91fdd9b7-589e-4937-b8ef-98c8f7f05c74.gif">
+  <img alt="cd - lists the directories visited latest" src="https://gazo.dev/assets/90cb6115-278c-48c3-8ed4-48f0a0fd1ad7.gif" width="600">
 </picture>
 
 Lists the `ENHANCD_HYPHEN_NUM` directories visited latest, without `HOME`.
@@ -165,9 +165,9 @@ Lists the `ENHANCD_HYPHEN_NUM` directories visited latest, without `HOME`.
 ### `..`
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/parents.gif">
-  <source media="(prefers-color-scheme: light)" srcset="docs/demo/parents-light.gif">
-  <img alt="cd .. lists every parent of the current directory" src="docs/demo/parents.gif" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="https://gazo.dev/assets/0394b3ad-54f7-4882-8ad7-77e4ad5106be.gif">
+  <source media="(prefers-color-scheme: light)" srcset="https://gazo.dev/assets/ec167a0a-6fb7-4d7d-98ba-f5d23df3868e.gif">
+  <img alt="cd .. lists every parent of the current directory" src="https://gazo.dev/assets/0394b3ad-54f7-4882-8ad7-77e4ad5106be.gif" width="600">
 </picture>
 
 Lists every parent of the current directory, nearest first, down to `/`. No more `cd ../../..`.
@@ -175,9 +175,9 @@ Lists every parent of the current directory, nearest first, down to `/`. No more
 ### `.`
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/children.gif">
-  <source media="(prefers-color-scheme: light)" srcset="docs/demo/children-light.gif">
-  <img alt="cd . lists the directories under the current one" src="docs/demo/children.gif" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="https://gazo.dev/assets/3d5a92d6-52b8-4ced-b144-e6078598f818.gif">
+  <source media="(prefers-color-scheme: light)" srcset="https://gazo.dev/assets/03af33b2-9d9a-45b2-8fd9-99f9a6f793a7.gif">
+  <img alt="cd . lists the directories under the current one" src="https://gazo.dev/assets/3d5a92d6-52b8-4ced-b144-e6078598f818.gif" width="600">
 </picture>
 
 Lists the directories under the current one, at any depth. It uses [fd](https://github.com/sharkdp/fd) when it is installed, and `find` otherwise. With `find`, hidden directories are left out. With `fd`, hidden directories are listed, but `.git` and the directories ignored by `.gitignore` are left out.
@@ -191,9 +191,9 @@ $ ls -d ~/src/github.com/*/* | cd
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/piping.gif">
-  <source media="(prefers-color-scheme: light)" srcset="docs/demo/piping-light.gif">
-  <img alt="paths piped to cd are listed in the filter" src="docs/demo/piping.gif" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="https://gazo.dev/assets/fb9190e9-4660-4911-ae9a-70e6d1799b90.gif">
+  <source media="(prefers-color-scheme: light)" srcset="https://gazo.dev/assets/a05fca46-27d4-48a5-93da-fe165e37125b.gif">
+  <img alt="paths piped to cd are listed in the filter" src="https://gazo.dev/assets/fb9190e9-4660-4911-ae9a-70e6d1799b90.gif" width="600">
 </picture>
 
 Piping works on zsh only. On bash, each command of a pipe runs in a subshell, where `cd` cannot change the directory of your shell.
@@ -224,9 +224,9 @@ short:-G	long:--ghq	desc:Show ghq path	func:ghq list	condition:which ghq	format:
 ```
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/demo/option.gif">
-  <source media="(prefers-color-scheme: light)" srcset="docs/demo/option-light.gif">
-  <img alt="cd -G lists the repositories of ghq" src="docs/demo/option.gif" width="600">
+  <source media="(prefers-color-scheme: dark)" srcset="https://gazo.dev/assets/670eabc5-7331-4331-9dec-d78c83da6329.gif">
+  <source media="(prefers-color-scheme: light)" srcset="https://gazo.dev/assets/f218a1f9-6565-445c-baa5-8ad11bd066be.gif">
+  <img alt="cd -G lists the repositories of ghq" src="https://gazo.dev/assets/670eabc5-7331-4331-9dec-d78c83da6329.gif" width="600">
 </picture>
 
 | Label | Description |
