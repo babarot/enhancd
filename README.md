@@ -369,6 +369,24 @@ $ mise run demo          # record the GIFs of this README into docs/demo (needs 
 
 See [test/README.md](test/README.md) for how the tests work. The GIFs are recorded with [VHS](https://github.com/charmbracelet/vhs) from the tapes in [docs/tapes](docs/tapes). They are not committed, to keep the clone small: they are hosted on gazo.dev ([babarot/r2-image-hosting](https://github.com/babarot/r2-image-hosting)).
 
+## Contributors
+
+Thanks to everyone who has contributed to enhancd.
+
+<a href="https://github.com/babarot/enhancd/graphs/contributors">
+  <img alt="The contributors of enhancd" src="https://contrib.rocks/image?repo=babarot/enhancd">
+</a>
+
+## Star history
+
+<a href="https://star-history.com/#babarot/enhancd&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=babarot/enhancd&type=Date&theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=babarot/enhancd&type=Date">
+    <img alt="The stars of enhancd over time" src="https://api.star-history.com/svg?repos=babarot/enhancd&type=Date" width="600">
+  </picture>
+</a>
+
 ## License
 
 [MIT](https://babarot.mit-license.org)
