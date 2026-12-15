@@ -45,6 +45,16 @@ load test_helper
   assert_pwd "${HOME}/x/c++"
 }
 
+@test "a name that is not a valid regex still finds the dir" {
+  make_dirs 'x/foo(bar)' a
+  seed_log "${HOME}/x/foo(bar)" "${HOME}/a"
+  START_DIR="${HOME}/a"
+  run_cd 'foo('
+  assert_status 0
+  assert_stderr_empty
+  assert_pwd "${HOME}/x/foo(bar)"
+}
+
 @test "a dir is found through CDPATH before the log" {
   make_dirs base/target logged/target a
   seed_log "${HOME}/logged/target" "${HOME}/a"

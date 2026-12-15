@@ -27,25 +27,63 @@ BEGIN {
   t_false("similar: under the limit", similar("abcd", "wxyz"))
   t_false("similar: empty", similar("", "abc"))
 
-  n = split("/p/enhancd /q/src /p/enhnacd /r/sources /", d1, " ")
+  # search takes the first of these that keeps any dir, comparing the
+  # query with the last element of each dir: the same name, a name that
+  # starts with it (also after a "."), a name that contains it, a name
+  # similar to it. The dirs keep their order.
+  n = split("/p/enhancd /q/src /p/enhnacd /r/sources / /b/enhancd", d1, " ")
   n = search(d1, n, "enhancd")
-  t_eq("search: similar ones in order", t_join(d1, n), "/p/enhancd|/p/enhnacd")
+  t_eq("search: the same name, not a similar one", t_join(d1, n), "/p/enhancd|/b/enhancd")
 
-  n = split("/a/enhancd /b/enhancd", d2, " ")
-  t_eq("search: same last element twice", search(d2, n, "enhancd"), 2)
+  n = split("/p/dotfiles-backup-2026 /q/xdotfiles-archive-long /s/dots /h/.dotvim /r/dog", d2, " ")
+  n = search(d2, n, "dot")
+  t_eq("search: names starting with it, also after a dot", t_join(d2, n), "/p/dotfiles-backup-2026|/s/dots|/h/.dotvim")
 
-  # Not similar, but the last element starts with the query (after at most
-  # one character)
-  n = split("/p/dotfiles-backup-2026 /q/xdotfiles-archive-long /r/my-dotfiles-archive", d3, " ")
-  n = search(d3, n, "dot")
-  t_eq("search: regex when none is similar", t_join(d3, n), "/p/dotfiles-backup-2026|/q/xdotfiles-archive-long")
+  n = split("/p/dotfiles-backup-2026 /q/xdotfiles-archive-long /r/my-dotfiles /s/dots", d3, " ")
+  n = search(d3, n, "files")
+  t_eq("search: names containing it", t_join(d3, n), "/p/dotfiles-backup-2026|/q/xdotfiles-archive-long|/r/my-dotfiles")
 
-  n = split("/p/dotfiles-backup-2026 /s/dots", d4, " ")
-  n = search(d4, n, "dot")
-  t_eq("search: similar ones win over regex", t_join(d4, n), "/s/dots")
+  n = split("/p/enhancd /q/src /p/enhnacd", d4, " ")
+  n = search(d4, n, "enhacnd")
+  t_eq("search: similar names only when none matches as it is", t_join(d4, n), "/p/enhancd|/p/enhnacd")
 
   n = split("/p/enhancd /q/src", d5, " ")
   t_eq("search: none", search(d5, n, "zzzzzz"), 0)
+
+  # The query is taken as it is, not as a regex
+  n = split("/p/foo(bar) /q/[x]y /r/src", d6, " ")
+  n = search(d6, n, "foo(")
+  t_eq("search: parenthesis", t_join(d6, n), "/p/foo(bar)")
+  n = split("/p/foo(bar) /q/[x]y /r/src", d7, " ")
+  n = search(d7, n, "[x")
+  t_eq("search: bracket", t_join(d7, n), "/q/[x]y")
+  n = split("/p/axb-long-name /q/a.b-long-name", d8, " ")
+  n = search(d8, n, "a.b")
+  t_eq("search: dot", t_join(d8, n), "/q/a.b-long-name")
+  n = split("/p/c++ /q/cc", d9, " ")
+  n = search(d9, n, "c+")
+  t_eq("search: plus", t_join(d9, n), "/p/c++")
+  n = split("/p/a|b-long /q/a /r/b", d10, " ")
+  n = search(d10, n, "a|b")
+  t_eq("search: bar", t_join(d10, n), "/p/a|b-long")
+  n = split("/p/a\\b-long /q/ab-long", d11, " ")
+  n = search(d11, n, "a\\b")
+  t_eq("search: backslash", t_join(d11, n), "/p/a\\b-long")
+
+  # With a / in the query, the last elements of the dir as many as in the query
+  n = split("/x/src/enhancd /y/lib/enhancd /z/src", d12, " ")
+  n = search(d12, n, "src/enh")
+  t_eq("search: a query with a slash", t_join(d12, n), "/x/src/enhancd")
+
+  t_eq("last_elements: one", last_elements("/a/b/c", 1), "c")
+  t_eq("last_elements: two", last_elements("/a/b/c", 2), "b/c")
+  t_eq("last_elements: more than there are", last_elements("/a", 3), "/a")
+  t_eq("last_elements: /", last_elements("/", 1), "")
+
+  # Each awk compares the bytes of non-ASCII names in the same way
+  n = split("/x/日本語 /x/語", d13, " ")
+  n = search(d13, n, "日本")
+  t_eq("search: non-ASCII", t_join(d13, n), "/x/日本語")
 
   exit t_done()
 }
