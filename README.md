@@ -360,8 +360,9 @@ These jump to a directory picked for you by how often and how recently you visit
 The tasks are run with [mise](https://mise.jdx.dev):
 
 ```console
-$ mise run test          # the behavior tests on bash, zsh and fish (needs bats)
+$ mise run test          # the tests on bash, zsh and fish (needs bats)
 $ mise run test zsh      # on one shell
+$ mise run coverage -v   # which statements of the awk core the tests run (needs gawk)
 $ mise run demo          # record the GIFs of this README into docs/demo (needs Docker)
 $ mise run logo          # build the animated logo into docs/logo (needs uv)
 ```
