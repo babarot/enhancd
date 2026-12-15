@@ -231,10 +231,11 @@ function narrow(kind, pwd, logfile, query,    home, line, n, checked, found, nfo
     }
   }
 
-  # The dirs that exist, in the order of the log
+  # The dirs that exist, in the order of the log, without the current dir:
+  # it is never a candidate, and left for search it could be the only match
   d = 0
   for (i = 1; i <= n; i++) {
-    if (checked[i] in found) {
+    if ((checked[i] in found) && !same(checked[i], pwd)) {
       dirs[++d] = checked[i]
     }
   }
@@ -254,7 +255,7 @@ function narrow(kind, pwd, logfile, query,    home, line, n, checked, found, nfo
     limit = (limit ~ /^[0-9]+$/) ? limit + 0 : 10
   }
   for (i = 1; i <= d; i++) {
-    if (same(dirs[i], pwd) || (dirs[i] in seen)) {
+    if (dirs[i] in seen) {
       continue
     }
     if (kind == "mru" && same(dirs[i], home)) {
