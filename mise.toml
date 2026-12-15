@@ -2,7 +2,7 @@
 # one. The tests need bats and the shells they run on; the demos need Docker.
 
 [tasks.test]
-description = "Run the behavior tests on bash, zsh and fish: mise run test [SHELL ...]"
+description = "Run the tests on bash, zsh and fish: mise run test [SHELL ...]"
 # RUN_KNOWN_BUGS=1 and TEST_AWK pass through to bats; see test/README.md
 run = '''
 #!/usr/bin/env bash
@@ -32,3 +32,7 @@ curl -fsSL -o "${tmp}/fira.zip" \
 unzip -q -d "${tmp}" "${tmp}/fira.zip" ttf/FiraCode-SemiBold.ttf
 uv run --quiet --no-project --with fonttools==4.63.0 python docs/logo/build.py "${tmp}/ttf/FiraCode-SemiBold.ttf" docs/logo/enhancd.svg
 '''
+
+[tasks.coverage]
+description = "Tell which statements of the awk core the tests run, on gawk: mise run coverage [-v] [BATS_FILE ...]"
+file = "test/coverage.sh"
