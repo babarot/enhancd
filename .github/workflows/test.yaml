@@ -37,3 +37,22 @@ jobs:
         TEST_SHELL: ${{ matrix.shell }}
         TEST_AWK: ${{ matrix.awk != 'gawk' && matrix.awk || '' }}
       run: bats test
+
+  # Alpine, whose awk is BusyBox awk and which has no gawk. The tools around
+  # it (find, xargs, sh) are BusyBox too, as for the users there. Run in a
+  # container from the Ubuntu runner, so the steps above stay the same.
+  alpine:
+    name: alpine / bash / busybox awk
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Test
+      run: |
+        docker run --rm -v "${PWD}:/r" -w /r -e TEST_SHELL=bash \
+          alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f \
+          sh -c 'apk add --no-cache bash bats-core >/dev/null && bats test'

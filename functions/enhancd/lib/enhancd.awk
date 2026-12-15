@@ -50,7 +50,8 @@
 #     The caller moves <tmp> over <log> when this exits 0.
 #     Dirs on stdin (from narrow) are removed from the log.
 #
-# Written for POSIX awk: it has to work on gawk, mawk and BSD awk.
+# Written for POSIX awk: it has to work on gawk, mawk, BSD awk and BusyBox
+# awk.
 #
 # Paths and characters are compared with same(), not with ==. macOS awk
 # compares strings by collation, and in a UTF-8 locale many characters
