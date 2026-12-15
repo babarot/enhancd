@@ -145,7 +145,7 @@ When only one directory is listed, `cd` goes there without the filter. When you 
   <img alt="cd dotfles finds dotfiles, and cd docs lists the two docs directories" src="https://gazo.dev/assets/4b475602-0de6-46c1-8601-f82befbc011a.gif" width="600">
 </picture>
 
-When `<name>` is not a directory, `cd` looks for it in the visited directories. A directory matches when its last part is close to `<name>`, so it may be misspelled a little. When none is close, the directories whose last part starts with `<name>`, read as a regular expression, are listed instead.
+When `<name>` is not a directory, `cd` looks for it in the visited directories, by their last part. It takes the first of these that finds any: the directories named `<name>`, those whose name starts with it (also after a `.`), those whose name contains it, and those whose name is close to it, so it may be misspelled a little. `<name>` is taken as it is, not as a pattern. With a `/` in it, as many last parts are compared: `cd src/enh` finds `~/src/enhancd`.
 
 ### `-`
 

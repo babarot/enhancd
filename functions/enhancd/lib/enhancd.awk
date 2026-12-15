@@ -231,10 +231,11 @@ function narrow(kind, pwd, logfile, query,    home, line, n, checked, found, nfo
     }
   }
 
-  # The dirs that exist, in the order of the log
+  # The dirs that exist, in the order of the log, without the current dir:
+  # it is never a candidate, and left for search it could be the only match
   d = 0
   for (i = 1; i <= n; i++) {
-    if (checked[i] in found) {
+    if ((checked[i] in found) && !same(checked[i], pwd)) {
       dirs[++d] = checked[i]
     }
   }
@@ -254,7 +255,7 @@ function narrow(kind, pwd, logfile, query,    home, line, n, checked, found, nfo
     limit = (limit ~ /^[0-9]+$/) ? limit + 0 : 10
   }
   for (i = 1; i <= d; i++) {
-    if (same(dirs[i], pwd) || (dirs[i] in seen)) {
+    if (dirs[i] in seen) {
       continue
     }
     if (kind == "mru" && same(dirs[i], home)) {
@@ -301,40 +302,76 @@ function abbrev(path, home) {
   return path
 }
 
-# search keeps in dirs[1..n] the dirs whose last element matches query,
-# and returns how many are left. A dir matches when its last element is
-# similar enough to query (Levenshtein distance), or when it matches query
-# as a regular expression. When any dir is similar, the dirs matching only
-# as a regular expression are dropped.
-function search(dirs, n, query,    re, i, base, sim, rx, ns, nr, s, r, k, cache) {
-  re = "/.?" query "[^/]*$"
-  ns = 0
-  nr = 0
+# search keeps in dirs[1..n] the dirs whose last element matches query, in
+# their order, and returns how many are left. It takes the first of these
+# that keeps any dir:
+#
+#   1. the last element is query
+#   2. it starts with query, also after a "." (a hidden dir)
+#   3. it contains query
+#   4. it is similar to query, to forgive a typo
+#
+# So a dir named as typed is never pushed out by one with a similar name.
+# query is taken as it is, never as a regular expression. When it has a /,
+# as many last elements of the dir are compared: src/enh finds
+# .../src/enhancd.
+function search(dirs, n, query,    q, k, i, p, base, rank, best, out, o, cache) {
+  q = query
+  k = gsub(/\//, "", q) + 1
+  best = 0
   for (i = 1; i <= n; i++) {
-    base = dirs[i]
-    sub(/.*\//, "", base)
-    if (base in cache) {
-      k = cache[base]
+    base[i] = last_elements(dirs[i], k)
+    p = index(base[i], query)
+    if (same(base[i], query)) {
+      rank[i] = 1
+    } else if (p == 1 || (p == 2 && substr(base[i], 1, 1) == ".")) {
+      rank[i] = 2
+    } else if (p > 0) {
+      rank[i] = 3
     } else {
-      k = similar(base, query)
-      cache[base] = k
+      rank[i] = 0
     }
-    if (k) {
-      sim[++ns] = dirs[i]
-    } else if (dirs[i] ~ re) {
-      rx[++nr] = dirs[i]
+    if (rank[i] > 0 && (best == 0 || rank[i] < best)) {
+      best = rank[i]
     }
   }
-  if (ns > 0) {
-    for (i = 1; i <= ns; i++) {
-      dirs[i] = sim[i]
+  # Only when nothing matches as it is: the Levenshtein distance is far
+  # slower than index
+  if (best == 0) {
+    for (i = 1; i <= n; i++) {
+      if (!(base[i] in cache)) {
+        cache[base[i]] = similar(base[i], query)
+      }
+      if (cache[base[i]]) {
+        rank[i] = 4
+        best = 4
+      }
     }
-    return ns
   }
-  for (i = 1; i <= nr; i++) {
-    dirs[i] = rx[i]
+  o = 0
+  for (i = 1; i <= n; i++) {
+    if (best > 0 && rank[i] == best) {
+      out[++o] = dirs[i]
+    }
   }
-  return nr
+  for (i = 1; i <= o; i++) {
+    dirs[i] = out[i]
+  }
+  return o
+}
+
+# last_elements returns the last k elements of path, joined with /
+function last_elements(path, k,    s, out, i) {
+  s = path
+  out = ""
+  for (i = 1; i <= k; i++) {
+    if (!match(s, /\/[^\/]*$/)) {
+      return i == 1 ? s : s "/" out
+    }
+    out = (i == 1) ? substr(s, RSTART + 1) : substr(s, RSTART + 1) "/" out
+    s = substr(s, 1, RSTART - 1)
+  }
+  return out
 }
 
 # similar tells whether a and b are at least 70% similar:

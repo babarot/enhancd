@@ -94,6 +94,14 @@ utf8_locale() {
   [[ ${output} == "${HOME}"$'\n/b' ]] || _fail "unexpected output" "${output}"
 }
 
+@test "narrow home offers HOME once, also when it is in the log" {
+  printf '%s\n' /a "${HOME}" /b >"${BATS_TEST_TMPDIR}/log"
+  run core narrow home /x "${BATS_TEST_TMPDIR}/log" <<<"/a
+${HOME}
+/b"
+  [[ ${output} == "${HOME}"$'\n/b\n/a' ]] || _fail "unexpected output" "${output}"
+}
+
 @test "narrow shows HOME as ~ with ENHANCD_USE_ABBREV" {
   CORE_ENV=("ENHANCD_USE_ABBREV=true")
   printf '%s\n' "${HOME}/src" /b >"${BATS_TEST_TMPDIR}/log"
@@ -105,6 +113,12 @@ utf8_locale() {
   printf '%s\n' /p/enhancd /q/src >"${BATS_TEST_TMPDIR}/log"
   run core narrow history /x "${BATS_TEST_TMPDIR}/log" enhnacd <<<$'/q/src\n/p/enhancd\n'
   [[ ${output} == /p/enhancd ]] || _fail "unexpected output" "${output}"
+}
+
+@test "narrow history does not let the current dir hide the others" {
+  printf '%s\n' /p/docs /q/doc >"${BATS_TEST_TMPDIR}/log"
+  run core narrow history /q/doc "${BATS_TEST_TMPDIR}/log" doc <<<$'/q/doc\n/p/docs\n'
+  [[ ${output} == /p/docs ]] || _fail "unexpected output" "${output}"
 }
 
 @test "narrow mru stops at ENHANCD_HYPHEN_NUM" {
