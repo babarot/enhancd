@@ -1,4 +1,4 @@
-# jactionlint configuration, synced from babarot/github-config.
+# arbitre configuration, synced from babarot/github-config.
 # The default profile has the checks of actionlint plus the security and
 # policy rules (pinned actions, permissions, timeouts and the zizmor audits).
 profile: default
