@@ -1,5 +1,15 @@
 # Changelog
 
+## [v3.1.0](https://github.com/babarot/enhancd/compare/v3.0.0...v3.1.0) - 2026-12-19
+
+### New Features
+- Prefer dirs named as typed in cd <name> by @babarot in https://github.com/babarot/enhancd/pull/261
+### Improvements
+- Pass the list of the log through pipes, not shell variables by @babarot in https://github.com/babarot/enhancd/pull/258
+- Test the awk core function by function by @babarot in https://github.com/babarot/enhancd/pull/260
+### Others
+- Update the release and pull request setup by @babarot in https://github.com/babarot/enhancd/pull/262
+
 ## [v3.0.0](https://github.com/babarot/enhancd/compare/v2.5.2...v3.0.0) - 2026-12-13
 
 ### Upgrading from v2
